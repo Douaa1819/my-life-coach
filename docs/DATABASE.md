@@ -242,9 +242,36 @@ The migration copies an onboarding `reminder_time` into `morning_time` (still sw
 
 **Privileges.** `authenticated`: `select`, `delete`, `insert` and `update` of every column except `user_id` and `max_per_day`. `anon`: nothing.
 
+### AI Coach (B6 and B7: local database only)
+
+> **Deployment status.** Migrations `20261128180000_coach_foundation.sql` and `20261128190000_service_role_text_checks.sql` are **applied to the local Supabase stack only** and validated with pgTAP (`supabase/tests/database/coach_foundation.test.sql`, 69 assertions). The `coach-chat` Edge Function runs **locally only** (`supabase functions serve`) and has been exercised end to end with a mock model (`npm run test:coach`). **Nothing is deployed, no secret is set on any hosted project, and no real Gemini call has been made.** Design: [BACKEND_PLAN.md](BACKEND_PLAN.md), section 7; function details: [`supabase/functions/README.md`](../supabase/functions/README.md).
+
+The app never talks to Gemini and never holds its key. It calls the `coach-chat` function, which reads the key (`GEMINI_API_KEY`) and model name (`GEMINI_MODEL`) from its own secrets.
+
+| Object                              | Kind     | Notes                                                                                                                                                                     |
+| ----------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `coach_settings`                    | table    | `share_goals`, `share_habits`, `share_checkins` (**all default false**), `tone`. Clients read and write their own                                                         |
+| `coach_conversations`               | table    | Created only by the function. Clients can read and delete their own (deleting removes the messages)                                                                       |
+| `coach_messages`                    | table    | `role` user or assistant, `content` 1–4000, `safety_flag` (`crisis_redirect`). Clients can only read. Same-owner trigger                                                  |
+| `coach_usage`                       | table    | Requests per person per local day. Written only by `coach_try_consume`                                                                                                    |
+| `coach_suggestions`                 | table    | A step the coach proposed: `title`, `duration_minutes` 1–240, `effort` 1–3, optional own `goal_id`, `status` (`proposed`, `accepted`, `dismissed`). Clients can only read |
+| `coach_try_consume(user, day, min)` | function | **Service role only.** Atomic per-day and per-minute limit; returns `ok`, `daily_limit` or `too_fast`                                                                     |
+| `accept_coach_suggestion(id)`       | function | Adds the step to today's plan as a `coach`-sourced task, once. Awards no XP                                                                                               |
+| `dismiss_coach_suggestion(id)`      | function | Marks it dismissed; nothing is added                                                                                                                                      |
+
+**Privacy (product owner's decisions).** The coach sees nothing about goals, habits or check-ins unless the person turns that on. Check-ins are shared as **averages only**; their notes are never read. The person can delete every conversation. Mood and energy data are not sent to Gemini unless they opt in.
+
+**Safety.** A message that suggests crisis gets a fixed, kind reply pointing to real people and emergency services, with **no model call** and no usage limit in the way; it is flagged `crisis_redirect`. Model output is untrusted text: the reply is trimmed, suggestions are validated field by field (at most 3, each small and well-formed) and stored as proposals. The model can neither add anything to a plan nor award XP nor change a setting. The model never sees internal ids; a suggestion can link only to a goal the person chose to share.
+
+**Limits.** 40 requests a day and 6 a minute per person, enforced in the database so concurrent requests cannot exceed them. Errors reach the app as stable codes only (`invalid_input`, `unauthenticated`, `rate_limited`, `quota_exceeded`, `unavailable`).
+
+**Deviation from the plan.** One function, `coach-chat`, replaces the planned `coach-chat` plus `coach-plan-suggest`: it answers and proposes steps in one structured reply. The guided `coach-discovery` flow and `discovery_answers` are **not implemented**.
+
+**Privileges.** `authenticated`: `select` on all five tables, `delete` on conversations and settings, `insert` and `update` of the sharing and tone columns on settings, `execute` on the accept and dismiss functions. `service_role` (the function): `execute` on the limiter and on the text-check helper `private.is_clean_text`. `anon`: nothing.
+
 ## Proposed (not implemented)
 
-Each table below is user-owned: RLS on, `user_id` owner column, `select` policy on ownership, and writes limited as described. Sizes are starting points. `user_preferences` and `goals` above are already in the database, and `plan_items` and `tasks` exist in the local database (not hosted); do not recreate them. `xp_rules`, `xp_ledger`, the task functions, `habits`, `habit_checkins`, `daily_checkins`, `weekly_reviews`, `plan_adjustments` and `notification_preferences` are implemented locally too. The detailed plan for the rest is in [BACKEND_PLAN.md](BACKEND_PLAN.md).
+Each table below is user-owned: RLS on, `user_id` owner column, `select` policy on ownership, and writes limited as described. Sizes are starting points. `user_preferences` and `goals` above are already in the database, and `plan_items` and `tasks` exist in the local database (not hosted); do not recreate them. `xp_rules`, `xp_ledger`, the task functions, `habits`, `habit_checkins`, `daily_checkins`, `weekly_reviews`, `plan_adjustments` and `notification_preferences` and the coach tables are implemented locally too. The detailed plan for the rest is in [BACKEND_PLAN.md](BACKEND_PLAN.md).
 
 ### `milestones`
 
@@ -271,28 +298,9 @@ Replaced by `tasks`, which is implemented locally (see above), with completion a
 
 Implemented as `xp_ledger` (see above). Habit and milestone kinds will be added to it by later steps; streaks and totals stay views or functions over the ledger, never stored values a client can change.
 
-### `coach_conversations`
+### `coach_conversations` and `coach_messages`
 
-| Column                     | Type          | Notes                              |
-| -------------------------- | ------------- | ---------------------------------- |
-| `id`                       | `uuid` PK     |                                    |
-| `user_id`                  | `uuid` FK     | Index `(user_id, updated_at desc)` |
-| `title`                    | `text` null   | ≤ 120, set by the server           |
-| `created_at`, `updated_at` | `timestamptz` |                                    |
-
-### `coach_messages`
-
-| Column            | Type           | Notes                                                 |
-| ----------------- | -------------- | ----------------------------------------------------- |
-| `id`              | `uuid` PK      |                                                       |
-| `conversation_id` | `uuid` FK      | Cascade delete. Index `(conversation_id, created_at)` |
-| `user_id`         | `uuid` FK      | Denormalized owner                                    |
-| `role`            | `text`         | `user`, `assistant`                                   |
-| `content`         | `text`         | User messages ≤ 2000 characters                       |
-| `token_count`     | `integer` null | Server-set, for quotas                                |
-| `created_at`      | `timestamptz`  |                                                       |
-
-Clients only `select`. Both user and assistant messages are written by the AI Edge Function, which verifies the JWT, checks conversation ownership, validates and length-limits input, applies a per-user rate limit and daily token quota, and calls the AI provider with a server-side key. Assistant output is stored as text and never executed or used to authorize actions.
+Implemented locally (see "AI Coach" above).
 
 ### Account deletion
 

@@ -2,6 +2,8 @@
 
 Status: **proposal, nothing executed.** No migration has been run, no table changed, no function deployed, no hosted project touched. This builds on the "Proposed" section of [DATABASE.md](DATABASE.md) and the rules in [SECURITY.md](SECURITY.md). Where this plan differs from DATABASE.md, it says so.
 
+**Implementation status (all local; nothing deployed or applied to a hosted project).** B1 `plan_items` and `tasks`, B2 XP, B3 habits and streaks, B4 check-ins and the weekly review, B5 reminder preferences (reminders scheduled on the device), and B6/B7 the AI Coach foundation and `coach-chat` function are built and tested against the local stack. See [DATABASE.md](DATABASE.md) for what exists. Not built: account export and deletion (B8), server push notifications, `discovery_answers` and the guided discovery flow, and the SMART columns on `goals`.
+
 ## 0. Decisions
 
 **Approved by the product owner** (architecture only; this is not approval to implement):

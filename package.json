@@ -74,6 +74,7 @@
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
     "test:rls": "node scripts/verify-rls.mjs",
+    "test:coach": "node scripts/verify-coach.mjs",
     "test:auth": "node scripts/verify-auth-flow.mjs"
   },
   "jest": {

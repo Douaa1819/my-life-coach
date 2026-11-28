@@ -3,6 +3,175 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      coach_conversations: {
+        Row: {
+          created_at: string;
+          id: string;
+          title: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          title?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          title?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      coach_messages: {
+        Row: {
+          content: string;
+          conversation_id: string;
+          created_at: string;
+          id: string;
+          role: string;
+          safety_flag: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content: string;
+          conversation_id: string;
+          created_at?: string;
+          id?: string;
+          role: string;
+          safety_flag?: string | null;
+          user_id: string;
+        };
+        Update: {
+          content?: string;
+          conversation_id?: string;
+          created_at?: string;
+          id?: string;
+          role?: string;
+          safety_flag?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'coach_messages_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'coach_conversations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      coach_settings: {
+        Row: {
+          created_at: string;
+          share_checkins: boolean;
+          share_goals: boolean;
+          share_habits: boolean;
+          tone: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          share_checkins?: boolean;
+          share_goals?: boolean;
+          share_habits?: boolean;
+          tone?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          share_checkins?: boolean;
+          share_goals?: boolean;
+          share_habits?: boolean;
+          tone?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      coach_suggestions: {
+        Row: {
+          conversation_id: string | null;
+          created_at: string;
+          decided_at: string | null;
+          duration_minutes: number;
+          effort: number;
+          goal_id: string | null;
+          id: string;
+          status: string;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          duration_minutes: number;
+          effort: number;
+          goal_id?: string | null;
+          id?: string;
+          status?: string;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          conversation_id?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          duration_minutes?: number;
+          effort?: number;
+          goal_id?: string | null;
+          id?: string;
+          status?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'coach_suggestions_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'coach_conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'coach_suggestions_goal_id_fkey';
+            columns: ['goal_id'];
+            isOneToOne: false;
+            referencedRelation: 'goals';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      coach_usage: {
+        Row: {
+          requests: number;
+          usage_date: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          requests?: number;
+          usage_date: string;
+          user_id: string;
+        };
+        Update: {
+          requests?: number;
+          usage_date?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       daily_checkins: {
         Row: {
           created_at: string;
@@ -583,7 +752,37 @@ export type Database = {
       };
     };
     Functions: {
+      accept_coach_suggestion: {
+        Args: { p_suggestion_id: string };
+        Returns: {
+          completed_at: string | null;
+          created_at: string;
+          duration_minutes: number;
+          effort: number;
+          goal_id: string | null;
+          id: string;
+          plan_item_id: string | null;
+          position: number;
+          source: string;
+          status: string;
+          task_date: string;
+          title: string;
+          updated_at: string;
+          user_id: string;
+          xp_awarded: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'tasks';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       check_habit: { Args: { p_habit_id: string }; Returns: Json };
+      coach_try_consume: {
+        Args: { p_daily_limit: number; p_per_minute: number; p_user: string };
+        Returns: string;
+      };
       complete_onboarding: {
         Args: {
           p_coach_tone: string;
@@ -619,6 +818,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      dismiss_coach_suggestion: { Args: { p_suggestion_id: string }; Returns: undefined };
       get_weekly_review: { Args: Record<PropertyKey, never>; Returns: Json };
       habit_streak: { Args: { p_habit_id: string }; Returns: Json };
       log_checkin: {
