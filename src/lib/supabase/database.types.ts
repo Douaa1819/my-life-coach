@@ -180,6 +180,7 @@ export type Database = {
           id: string;
           local_date: string;
           mood: number | null;
+          mood_emotion: string | null;
           note: string | null;
           sleep_quality: number | null;
           stress: number | null;
@@ -194,6 +195,7 @@ export type Database = {
           id?: string;
           local_date: string;
           mood?: number | null;
+          mood_emotion?: string | null;
           note?: string | null;
           sleep_quality?: number | null;
           stress?: number | null;
@@ -207,6 +209,7 @@ export type Database = {
           id?: string;
           local_date?: string;
           mood?: number | null;
+          mood_emotion?: string | null;
           note?: string | null;
           sleep_quality?: number | null;
           stress?: number | null;
@@ -824,6 +827,7 @@ export type Database = {
       log_checkin: {
         Args: {
           p_effort_vs_results?: number;
+          p_emotion?: string;
           p_energy?: number;
           p_mood?: number;
           p_note?: string;
@@ -837,6 +841,7 @@ export type Database = {
           id: string;
           local_date: string;
           mood: number | null;
+          mood_emotion: string | null;
           note: string | null;
           sleep_quality: number | null;
           stress: number | null;

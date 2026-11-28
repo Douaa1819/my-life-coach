@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { useVibrationPreference } from './vibration-preference';
 
-export type VibrationName = 'taskDone' | 'goalReached';
+export type VibrationName = 'taskDone' | 'goalReached' | 'moodSelected';
 
 /**
  * Native haptic feedback (Taptic Engine on iOS, the system haptic motor on Android), not a
@@ -14,6 +14,7 @@ export type VibrationName = 'taskDone' | 'goalReached';
 const feedback: Record<VibrationName, () => Promise<void>> = {
   taskDone: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
   goalReached: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+  moodSelected: () => Haptics.selectionAsync(),
 };
 
 /** Plays haptics only when the person turned them on. Never throws; web has nothing to do. */

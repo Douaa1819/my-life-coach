@@ -161,4 +161,16 @@ describe('Pebble', () => {
     await rerender(<Pebble size={97} />);
     expect(screen.getByTestId('pebble-body', hidden)).toHaveStyle({ backgroundColor: '#A99DF7' });
   });
+
+  test('has no smile unless asked, so every existing screen is unchanged', async () => {
+    await renderWithProviders(<Pebble mood="celebrate" />);
+    expect(screen.queryByTestId('pebble-smile', hidden)).toBeNull();
+  });
+
+  test('smiles when asked, but not at avatar size where it would be a smudge', async () => {
+    const { rerender } = await renderWithProviders(<Pebble mood="encourage" smile />);
+    expect(screen.getByTestId('pebble-smile', hidden)).toBeOnTheScreen();
+    await rerender(<Pebble mood="encourage" size={32} smile />);
+    expect(screen.queryByTestId('pebble-smile', hidden)).toBeNull();
+  });
 });

@@ -21,6 +21,8 @@ type PebbleProps = {
   /** Width and height of the drawing box, in dp. Works from 28 (avatar) to 240. */
   size?: number;
   mood?: PebbleMood;
+  /** A small smile under the eyes, for warm moments. Off by default; needs size 64 or more. */
+  smile?: boolean;
   /** One peach spark beside Pebble. Replaces the cheeks, so only one peach detail shows. */
   spark?: boolean;
   /** Blinks once this many ms after mounting (Welcome). Skipped under reduced motion. */
@@ -72,6 +74,7 @@ function PebbleView({
   size = 96,
   mood = 'idle',
   spark = false,
+  smile = false,
   blinkAfter,
   accessibilityLabel,
 }: PebbleProps) {
@@ -225,6 +228,23 @@ function PebbleView({
           <Eye mood={mood} size={eyeSize} color={colors.eye} glint={size >= 64} />
         </Animated.View>
 
+        {smile && size >= 64 && (
+          <View style={[styles.smileRow, { top: bodyHeight * 0.5 }]} testID="pebble-smile">
+            <View
+              style={{
+                width: bodyWidth * 0.2,
+                height: bodyWidth * 0.1,
+                borderBottomLeftRadius: bodyWidth,
+                borderBottomRightRadius: bodyWidth,
+                borderBottomWidth: Math.max(2, size * 0.032),
+                borderLeftWidth: Math.max(2, size * 0.032),
+                borderRightWidth: Math.max(2, size * 0.032),
+                borderColor: colors.eye,
+              }}
+            />
+          </View>
+        )}
+
         {showCheeks && (
           <View
             testID="pebble-cheeks"
@@ -377,6 +397,12 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     justifyContent: 'center',
+    alignItems: 'center',
+  },
+  smileRow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
     alignItems: 'center',
   },
   cheeks: {

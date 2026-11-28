@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@/test/render';
 
@@ -24,6 +24,7 @@ const saved = {
   id: 'c1',
   localDate: '2026-11-28',
   mood: 4,
+  emotion: null,
   energy: 2,
   stress: null,
   sleepQuality: null,
@@ -46,16 +47,65 @@ describe('CheckinCard', () => {
     expect(screen.queryByText('How are you today?')).toBeNull();
   });
 
-  test('every question can be skipped; a check-in sends only what was answered', async () => {
+  test('every question can be skipped; picking a face sends the emotion and the derived mood', async () => {
     await renderWithProviders(<CheckinCard localDate="2026-11-28" />);
     await fireEvent.press(screen.getByRole('button', { name: 'Check in' }));
     expect(
       screen.getByText('Only for you. Answer what you like and skip the rest.'),
     ).toBeOnTheScreen();
-    await fireEvent.press(screen.getAllByRole('radio', { name: 'Good' })[0]!);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Happy' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save check-in' }));
     expect(mockSave).toHaveBeenCalledWith(
-      { mood: 4, energy: 0, stress: 0, sleepQuality: 0, effortVsResults: 0, note: '' },
+      {
+        mood: 4,
+        emotion: 'happy',
+        energy: 0,
+        stress: 0,
+        sleepQuality: 0,
+        effortVsResults: 0,
+        note: '',
+      },
+      expect.any(Object),
+    );
+  });
+
+  test('the other four questions are unchanged and still optional', async () => {
+    await renderWithProviders(<CheckinCard localDate="2026-11-28" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Check in' }));
+    for (const label of [
+      'How is your energy?',
+      'How stressed do you feel?',
+      'How did you sleep?',
+      'Is your effort paying off?',
+    ]) {
+      expect(screen.getByLabelText(label)).toBeOnTheScreen();
+    }
+    await fireEvent.press(
+      within(screen.getByLabelText('How is your energy?')).getByRole('radio', { name: 'Low' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Save check-in' }));
+    expect(mockSave).toHaveBeenCalledWith(
+      expect.objectContaining({ mood: 0, emotion: null, energy: 2 }),
+      expect.any(Object),
+    );
+  });
+
+  test('changing a saved check-in opens it with the saved emotion chosen', async () => {
+    mockToday = { data: { ...saved, mood: 2, emotion: 'down' }, isPending: false, isError: false };
+    await renderWithProviders(<CheckinCard localDate="2026-11-28" />);
+    expect(screen.getByText('😔 Down')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Change' }));
+    expect(screen.getByRole('radio', { name: 'Down' }).props.accessibilityState.checked).toBe(true);
+  });
+
+  test('a mood saved before faces existed keeps its score unless a face is picked', async () => {
+    mockToday = { data: { ...saved, mood: 4, emotion: null }, isPending: false, isError: false };
+    await renderWithProviders(<CheckinCard localDate="2026-11-28" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Change' }));
+    expect(screen.getByText(/Earlier today you rated your mood 4 out of 5/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save check-in' }));
+    expect(mockSave).toHaveBeenCalledWith(
+      expect.objectContaining({ mood: 4, emotion: null }),
       expect.any(Object),
     );
   });

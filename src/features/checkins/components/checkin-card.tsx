@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Pebble } from '@/components/brand';
 import { Button, Card, Text } from '@/components/ui';
 import { fontFamilies, spacing, useTheme } from '@/design';
 
+import { getMood } from '../moods';
 import { useDeleteCheckin, useSaveCheckin, useTodayCheckin } from '../use-checkins';
 import { CheckinForm } from './checkin-form';
 
@@ -51,9 +53,14 @@ export function CheckinCard({ localDate }: { localDate: string }) {
     return (
       <Card padding="md">
         <View style={styles.row}>
-          <Text variant="bodyStrong" style={styles.grow}>
-            Thanks for checking in.
-          </Text>
+          <View style={styles.grow}>
+            <Text variant="bodyStrong">Thanks for checking in.</Text>
+            {saved.emotion && (
+              <Text variant="bodySmall" color="textSecondary">
+                {getMood(saved.emotion).emoji} {getMood(saved.emotion).label}
+              </Text>
+            )}
+          </View>
           <TextAction label="Change" onPress={() => setOpen(true)} />
           <TextAction
             label="Delete"
@@ -69,14 +76,19 @@ export function CheckinCard({ localDate }: { localDate: string }) {
 
   return (
     <Card padding="md">
-      <View style={styles.stack}>
-        <Text variant="bodyStrong">How are you today?</Text>
-        <Text variant="bodySmall" color="textSecondary">
-          A minute to notice how you feel. Totally optional.
-        </Text>
-        <View style={styles.row}>
-          <Button label="Check in" variant="tonal" onPress={() => setOpen(true)} />
-          <Button label="Not today" variant="ghost" onPress={() => setDismissed(true)} />
+      <View style={styles.row}>
+        <View aria-hidden>
+          <Pebble size={64} mood="encourage" />
+        </View>
+        <View style={[styles.stack, styles.grow]}>
+          <Text variant="bodyStrong">How are you today?</Text>
+          <Text variant="bodySmall" color="textSecondary">
+            A minute to notice how you feel. Totally optional.
+          </Text>
+          <View style={styles.row}>
+            <Button label="Check in" variant="tonal" onPress={() => setOpen(true)} />
+            <Button label="Not today" variant="ghost" onPress={() => setDismissed(true)} />
+          </View>
         </View>
       </View>
     </Card>

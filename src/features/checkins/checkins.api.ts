@@ -31,7 +31,9 @@ export async function saveCheckin(input: CheckinWriteInput): Promise<Checkin> {
   const value = parsed.data;
   const orUndefined = (score: number) => (score === 0 ? undefined : score);
   const { data, error } = await getSupabaseClient().rpc('log_checkin', {
-    p_mood: orUndefined(value.mood),
+    // With an emotion, the server sets the 1 to 5 mood from it; a mood is sent only without one.
+    p_mood: value.emotion ? undefined : orUndefined(value.mood),
+    p_emotion: value.emotion ?? undefined,
     p_energy: orUndefined(value.energy),
     p_stress: orUndefined(value.stress),
     p_sleep_quality: orUndefined(value.sleepQuality),

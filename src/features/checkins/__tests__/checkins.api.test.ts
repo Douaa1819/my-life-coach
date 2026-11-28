@@ -16,6 +16,7 @@ function checkinRow(overrides: Record<string, unknown> = {}) {
     user_id: ID,
     local_date: '2026-11-28',
     mood: 4,
+    mood_emotion: null,
     energy: null,
     stress: null,
     sleep_quality: null,
@@ -49,10 +50,12 @@ describe('checkins.api', () => {
       stress: 0,
       sleepQuality: 0,
       effortVsResults: 0,
+      emotion: null,
       note: '',
     });
     expect(mockRpc).toHaveBeenCalledWith('log_checkin', {
       p_mood: 4,
+      p_emotion: undefined,
       p_energy: undefined,
       p_stress: undefined,
       p_sleep_quality: undefined,
@@ -61,9 +64,85 @@ describe('checkins.api', () => {
     });
   });
 
+  test('an emotion is sent on its own: the server derives the 1 to 5 mood from it', async () => {
+    mockRpc.mockResolvedValue({
+      data: checkinRow({ mood: 4, mood_emotion: 'happy' }),
+      error: null,
+    });
+    const saved = await saveCheckin({
+      mood: 4,
+      energy: 0,
+      stress: 0,
+      sleepQuality: 0,
+      effortVsResults: 0,
+      emotion: 'happy',
+      note: '',
+    });
+    expect(mockRpc).toHaveBeenCalledWith('log_checkin', {
+      p_mood: undefined,
+      p_emotion: 'happy',
+      p_energy: undefined,
+      p_stress: undefined,
+      p_sleep_quality: undefined,
+      p_effort_vs_results: undefined,
+      p_note: undefined,
+    });
+    expect(saved.emotion).toBe('happy');
+    expect(saved.mood).toBe(4);
+  });
+
+  test('an emotion alone is enough for a check-in', () => {
+    expect(
+      checkinWriteSchema.safeParse({
+        mood: 0,
+        energy: 0,
+        stress: 0,
+        sleepQuality: 0,
+        effortVsResults: 0,
+        emotion: 'calm',
+        note: '',
+      }).success,
+    ).toBe(true);
+  });
+
+  test('an unknown emotion is refused', () => {
+    expect(
+      checkinWriteSchema.safeParse({
+        mood: 0,
+        energy: 0,
+        stress: 0,
+        sleepQuality: 0,
+        effortVsResults: 0,
+        emotion: 'ecstatic',
+        note: '',
+      }).success,
+    ).toBe(false);
+  });
+
+  test('a row with an emotion the app does not know is shown as having none, not guessed', async () => {
+    const query = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({
+        data: checkinRow({ mood_emotion: 'mystery' }),
+        error: null,
+      }),
+    };
+    mockFrom.mockReturnValue(query);
+    await expect(getCheckin('2026-11-28')).resolves.toMatchObject({ emotion: null, mood: 4 });
+  });
+
   test('saveCheckin refuses an empty check-in before calling the server', async () => {
     await expect(
-      saveCheckin({ mood: 0, energy: 0, stress: 0, sleepQuality: 0, effortVsResults: 0, note: '' }),
+      saveCheckin({
+        mood: 0,
+        energy: 0,
+        stress: 0,
+        sleepQuality: 0,
+        effortVsResults: 0,
+        emotion: null,
+        note: '',
+      }),
     ).rejects.toMatchObject({ kind: 'invalid' });
     expect(mockRpc).not.toHaveBeenCalled();
   });

@@ -3,10 +3,12 @@ import { z } from 'zod';
 import { codePointLength } from '@/features/goals/goal.schema';
 import { type Tables } from '@/lib/supabase/database.types';
 
+import { type MoodKey, moodKeys } from './moods';
+
 /** Mirrors public.daily_checkins. Every answer is optional; 1 is low and 5 is high. */
 export const CHECKIN_NOTE_MAX_LENGTH = 280;
 export const CHECKIN_COLUMNS =
-  'id, user_id, local_date, mood, energy, stress, sleep_quality, effort_vs_results, note, created_at, updated_at';
+  'id, user_id, local_date, mood, mood_emotion, energy, stress, sleep_quality, effort_vs_results, note, created_at, updated_at';
 
 export const checkinQuestions = [
   {
@@ -48,6 +50,8 @@ export const checkinWriteSchema = z
     stress: answer,
     sleepQuality: answer,
     effortVsResults: answer,
+    /** The emotion picked in the mood scene. The server derives the 1 to 5 mood from it. */
+    emotion: z.enum(moodKeys).nullable().default(null),
     note: z
       .string()
       .trim()
@@ -58,6 +62,7 @@ export const checkinWriteSchema = z
   .refine(
     (value) =>
       value.mood + value.energy + value.stress + value.sleepQuality + value.effortVsResults > 0 ||
+      value.emotion !== null ||
       value.note !== '',
     { error: 'Answer one question, or skip today.', path: ['mood'] },
   );
@@ -72,6 +77,7 @@ export const checkinRowSchema = z
     user_id: z.uuid(),
     local_date: z.string(),
     mood: z.number().nullable(),
+    mood_emotion: z.string().nullable(),
     energy: z.number().nullable(),
     stress: z.number().nullable(),
     sleep_quality: z.number().nullable(),
@@ -84,6 +90,9 @@ export const checkinRowSchema = z
     id: row.id,
     localDate: row.local_date,
     mood: row.mood,
+    emotion: (moodKeys as readonly string[]).includes(row.mood_emotion ?? '')
+      ? (row.mood_emotion as MoodKey)
+      : null,
     energy: row.energy,
     stress: row.stress,
     sleepQuality: row.sleep_quality,

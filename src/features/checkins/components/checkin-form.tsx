@@ -4,6 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { Button, InlineMessage, PillGroup, Text, TextField } from '@/components/ui';
 import { spacing } from '@/design';
 
+import { type MoodKey, getMood } from '../moods';
+import { MoodPicker } from './mood-picker';
+
 import {
   type Checkin,
   type CheckinKey,
@@ -41,10 +44,18 @@ export function CheckinForm({
 }: CheckinFormProps) {
   const [answers, setAnswers] = useState(() => startingAnswers(initial));
   const [note, setNote] = useState(initial?.note ?? '');
+  const [emotion, setEmotion] = useState<MoodKey | null>(initial?.emotion ?? null);
+  // A mood saved before emotions existed keeps its score until a new one is picked.
+  const legacyMood = initial && initial.emotion === null ? (initial.mood ?? 0) : 0;
   const [error, setError] = useState<string>();
 
   function submit() {
-    const parsed = checkinWriteSchema.safeParse({ ...answers, note });
+    const parsed = checkinWriteSchema.safeParse({
+      ...answers,
+      mood: emotion ? getMood(emotion).valence : legacyMood,
+      emotion,
+      note,
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Answer one question, or skip today.');
       return;
@@ -58,21 +69,35 @@ export function CheckinForm({
       <Text variant="caption" color="textSecondary">
         Only for you. Answer what you like and skip the rest.
       </Text>
-      {checkinQuestions.map((question) => (
-        <PillGroup
-          key={question.key}
-          label={question.label}
-          options={[
-            { value: 0, label: 'Skip' },
-            ...question.labels.map((label, index) => ({ value: index + 1, label })),
-          ]}
-          selected={answers[question.key]}
-          onSelect={(value) => {
-            setAnswers((current) => ({ ...current, [question.key]: value }));
-            setError(undefined);
-          }}
-        />
-      ))}
+      <MoodPicker
+        value={emotion}
+        onChange={(next) => {
+          setEmotion(next);
+          setError(undefined);
+        }}
+      />
+      {emotion === null && legacyMood > 0 && (
+        <Text variant="caption" color="textSecondary">
+          Earlier today you rated your mood {legacyMood} out of 5. Pick a face to change it.
+        </Text>
+      )}
+      {checkinQuestions
+        .filter((question) => question.key !== 'mood')
+        .map((question) => (
+          <PillGroup
+            key={question.key}
+            label={question.label}
+            options={[
+              { value: 0, label: 'Skip' },
+              ...question.labels.map((label, index) => ({ value: index + 1, label })),
+            ]}
+            selected={answers[question.key]}
+            onSelect={(value) => {
+              setAnswers((current) => ({ ...current, [question.key]: value }));
+              setError(undefined);
+            }}
+          />
+        ))}
       <TextField
         label="Anything to add? (optional)"
         value={note}

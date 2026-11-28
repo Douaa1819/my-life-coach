@@ -216,6 +216,8 @@ XP is decided by the database, never by the app. Clients can read the rules, the
 
 **Privileges.** `authenticated`: `select` and `delete` on `daily_checkins`, `select` on the other two tables, `execute` on the three functions. No direct `insert` or `update` on any of them. `anon`: nothing. Errors are `P0001`: `invalid_checkin`, `adjustment_not_found`, `adjustment_not_proposed`.
 
+**Mood emotions (migration `20261128200000_mood_emotion.sql`, local database only).** The mood check-in shows eight faces. The exact choice is stored in `daily_checkins.mood_emotion` (`loved`, `thrilled`, `happy`, `calm`, `okay`, `down`, `overwhelmed`, `frustrated`), and the 1 to 5 `mood` that the weekly review and wellness score read is **derived from it on the server** with a fixed table (loved 5, thrilled 5, happy 4, calm 4, okay 3, down 2, frustrated 2, overwhelmed 1). A check constraint makes the two impossible to disagree, and a mood sent along with an emotion is ignored. This is only how pleasant the person feels: energy and stress remain separate questions. Check-ins saved earlier keep their mood and simply have no emotion. Clients still cannot write either column directly; `log_checkin` gained an optional `p_emotion`. 24 pgTAP assertions (`mood_emotion.test.sql`).
+
 **Not in B4.** Applying an accepted suggestion to generated plans: it is stored (`accepted` with `percent_change`) for the coach to read in a later step; nothing generates plans yet.
 
 ### Reminder preferences (B5: local database only)
