@@ -28,4 +28,4 @@ Off switches and reduced-motion respect are available; the app works without the
 
 ## Withdrawing consent
 
-Settings let people switch coach sharing off and disable reminders at any time. Account deletion is planned (B8).
+Settings let people switch coach sharing off and disable reminders at any time. Account deletion is in Profile, under "Download or delete my data".

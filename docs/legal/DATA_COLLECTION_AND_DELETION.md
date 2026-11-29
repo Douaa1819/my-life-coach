@@ -2,25 +2,26 @@
 
 ## What is stored and where
 
-See the table in [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) section 2. All personal rows are protected by row-level security so one account cannot read another's. Personal tables are linked to the account with cascading deletes, so deleting the account removes them (a planned automated test will prove it).
+See the table in [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) section 2. All personal rows are protected by row-level security so one account cannot read another's. Personal tables are linked to the account with cascading deletes, so deleting the account removes them (proved by an automated database test).
 
 ## On your device only
 
 Sound, vibration and motion preferences; scheduled local reminders. Signing out or uninstalling the app removes them.
 
-## Download your data (PLANNED, not built)
+## Download your data (built, not yet live)
 
-A "Download my data" button will give you a file with everything we store about you except your password hash. Until it exists: `[PLACEHOLDER: manual request by email, response time]`. `[VERIFY]` legal response-time requirements.
+In the app: Profile, then "Download or delete my data", then "Download my data". You get one readable JSON file with your account details, goals, plans, tasks, habits, check-ins (including notes), reviews, XP, reminder choices and coach conversations. It is made only when you ask, is not kept by us, and you choose where it goes. It does not include your password hash or sign-in tokens. One download is allowed every 10 minutes. Until the feature is deployed: `[PLACEHOLDER: manual request by email, response time]`. `[VERIFY]` legal response-time requirements.
 
-## Delete your account (PLANNED, not built)
+## Delete your account (built, not yet live)
 
-A "Delete my account" action will permanently remove your account and all linked data after you confirm with your email and a recent sign-in. Details: [`../B8_ACCOUNT_DELETION_AND_EXPORT_PLAN.md`](../B8_ACCOUNT_DELETION_AND_EXPORT_PLAN.md).
+In the app: the same screen, "Delete my account". You read what will be deleted, type your email, enter your password again, and confirm. The account is deleted immediately and every device is signed out. Details: [`../B8_ACCOUNT_DELETION_AND_EXPORT_PLAN.md`](../B8_ACCOUNT_DELETION_AND_EXPORT_PLAN.md). If you cannot use the app, see the draft public page [`../../public-pages/account-deletion/index.html`](../../public-pages/account-deletion/index.html) (email request, `[PLACEHOLDER]` process not yet operational).
 
 What cannot be undone or recalled:
 
-- deletion is permanent;
+- deletion is permanent and immediate in the live database;
 - text already sent to Google for coach replies is governed by Google's terms (`[VERIFY]` retention);
-- backups may keep copies until they expire (`[VERIFY]` period).
+- encrypted backups may keep copies until they expire; they are not used to restore a deleted account (`[VERIFY]` the period for the hosting plan). We do not claim backups are erased instantly;
+- legally required retention: none known (no payments). `[VERIFY]` with counsel, including security or abuse logs.
 
 ## Retention
 

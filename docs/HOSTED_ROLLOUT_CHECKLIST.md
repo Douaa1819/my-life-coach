@@ -6,13 +6,13 @@ See also [`PRODUCTION.md`](PRODUCTION.md) for the preparation checklists.
 
 ## What would be rolled out
 
-| Item                                                                                                                            | Local status                                     | Hosted status                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Migrations (all files in `supabase/migrations/`, ordered by timestamp, including `mood_emotion` and `service_role_text_checks`) | applied and tested locally with pgTAP            | unknown, assume not applied; verify read-only first                                |
-| Edge Function `coach-chat`                                                                                                      | tested against a mock Gemini and the local stack | not deployed                                                                       |
-| Secrets `GEMINI_API_KEY`                                                                                                        | n/a                                              | stated by the owner as set; value never viewed                                     |
-| Secret `GEMINI_MODEL` (no default in code)                                                                                      | n/a                                              | **must exist**, otherwise the function should refuse to call a model; not verified |
-| Future: `delete-account`, `export-my-data`                                                                                      | not built                                        | n/a                                                                                |
+| Item                                                                                                                            | Local status                                             | Hosted status                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Migrations (all files in `supabase/migrations/`, ordered by timestamp, including `mood_emotion` and `service_role_text_checks`) | applied and tested locally with pgTAP                    | unknown, assume not applied; verify read-only first                                    |
+| Edge Function `coach-chat`                                                                                                      | tested against a mock Gemini and the local stack         | not deployed                                                                           |
+| Secrets `GEMINI_API_KEY`                                                                                                        | n/a                                                      | stated by the owner as set; value never viewed                                         |
+| Secret `GEMINI_MODEL` (no default in code)                                                                                      | n/a                                                      | **must exist**, otherwise the function should refuse to call a model; not verified     |
+| Edge Functions `delete-account`, `export-my-data` and migration `account_export_limit`                                          | built; pgTAP, Jest and an end-to-end script pass locally | not deployed; no new secrets (the platform provides the service-role key to functions) |
 
 ## Prerequisites (before anyone asks to deploy)
 
@@ -22,7 +22,7 @@ See also [`PRODUCTION.md`](PRODUCTION.md) for the preparation checklists.
 4. Decide hosted auth settings: email confirmation on, password rules, redirect URLs, rate limits, SMTP for real email (the default sender is heavily limited).
 5. Backups and retention understood (plan tier).
 6. Rollback plan agreed (below).
-7. B8 account deletion and export built if releasing publicly.
+7. B8 account deletion and export deployed and smoke-tested (required for stores); the public deletion page (`public-pages/`) filled in and approved.
 8. Privacy Policy and Terms reviewed by a qualified person.
 
 ## Order of operations (each step needs its own approval)

@@ -9,7 +9,7 @@ A qualified reviewer should confirm each item. Unchecked means unverified.
 - [ ] Google Gemini API plan: data retention, model-training use, region, processing agreement
 - [ ] Supabase: region, data processing agreement, sub-processors, backup retention, encryption statements
 - [ ] International transfer mechanism
-- [ ] Account deletion and export built and described accurately (B8)
+- [ ] Account deletion and export deployed, tested on the hosted project and described accurately (B8); backup-retention wording checked
 - [ ] Store requirements: Apple App Privacy labels, Google Play Data safety form, in-app and web deletion URL
 - [ ] Wellbeing and medical disclaimer wording; regulation of wellness apps and AI companions in target regions
 - [ ] Crisis resources per region and wording reviewed by a qualified person

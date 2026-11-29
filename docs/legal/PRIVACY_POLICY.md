@@ -43,7 +43,7 @@ We do not sell your data.
 
 ## 5. How long we keep it
 
-While your account exists. Account deletion and data export are **planned but not available yet** (see [`DATA_COLLECTION_AND_DELETION.md`](DATA_COLLECTION_AND_DELETION.md)). `[VERIFY]` Do not publish this policy until they exist or the policy clearly states how to request deletion by email. Backups may keep deleted data for a limited time. `[VERIFY]` backup retention.
+While your account exists. Account deletion and data export are **built in the app but not yet live** (they must be deployed first) (see [`DATA_COLLECTION_AND_DELETION.md`](DATA_COLLECTION_AND_DELETION.md)). `[VERIFY]` Do not publish this policy until they are live or the policy clearly states how to request deletion by email. Backups may keep deleted data for a limited time. `[VERIFY]` backup retention.
 
 ## 6. Security
 

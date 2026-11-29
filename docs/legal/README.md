@@ -24,4 +24,4 @@ Conventions:
 - The AI coach runs only in a server function. The Gemini key is never in the app. Goals, tasks, habits and check-ins are sent to the model **only** if the person turned the matching switch on; all switches start off.
 - If a message looks like a crisis, the server answers with fixed support text and does not call the model.
 - Reminders are local notifications on the device; no push service is used.
-- Account deletion and data export are **not built yet** (see the B8 plan).
+- Account deletion and data export are **built and tested locally but not deployed** (see the B8 plan). Until they are deployed to the hosted project they do not exist for real users.

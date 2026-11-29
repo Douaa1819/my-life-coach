@@ -32,7 +32,7 @@ The service is provided "as is" while in development; features may change or sto
 
 ## 8. Ending your account
 
-You may stop using the app at any time. Account deletion in the app is **planned, not available yet**. `[VERIFY]` do not publish until available or the process is described.
+You may stop using the app at any time. You can delete your account in the app (Profile, then "Download or delete my data"). `[VERIFY]` the feature must be live before this is published.
 
 ## 9. Paid features
 

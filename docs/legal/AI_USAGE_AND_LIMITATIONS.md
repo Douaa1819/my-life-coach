@@ -14,13 +14,13 @@ Not a doctor, therapist, lawyer, financial adviser or emergency service. It can 
 
 Only what you allow. All sharing switches start **off**:
 
-| Switch           | If on, the coach may see                           |
-| ---------------- | -------------------------------------------------- |
-| Goals            | your goals                                         |
-| Tasks and habits | your tasks and habits                              |
-| Check-ins        | your recent mood, energy, stress and sleep entries |
+| Switch    | If on, the coach may see                                                                             |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| Goals     | your active goals (title, category, time frame) and the titles and status of today's steps           |
+| Habits    | the titles of your active habits                                                                     |
+| Check-ins | averages and counts of mood, energy, stress and sleep from the last seven days. Notes are never read |
 
-Your message itself is always sent when you use the coach. Do not type information you do not want shared. `[VERIFY]` exactly which fields each switch sends (for example whether check-in notes are included) against the final implementation, and make this table match.
+Your message itself is always sent when you use the coach. Do not type information you do not want shared. This table reflects `supabase/functions/coach-chat/index.ts` today; `[VERIFY]` it again before release.
 
 ## Safety behaviour
 

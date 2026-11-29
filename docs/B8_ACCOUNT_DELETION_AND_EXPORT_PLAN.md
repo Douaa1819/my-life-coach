@@ -1,6 +1,28 @@
 # B8: Account deletion and data export, implementation plan
 
-**Status: plan only. Nothing in this document is built.** Nothing here touches the hosted Supabase project. Implementation will happen locally on a feature branch after approval of this plan.
+**Status: built and tested LOCALLY on `feat/mood-visual-upgrade`. Not deployed.** Nothing here touches the hosted Supabase project; deploying the two functions and the migration is a separate approval.
+
+## What was built (approved decisions)
+
+- **Immediate, permanent deletion** after explicit confirmation (no grace period).
+- **JSON export plus a shareable file**: `expo-sharing` (approved) and its companion `expo-file-system` (needed to write the file into the app's private cache; both are Expo SDK 58 modules supported in Expo Go). On the web the file is a browser download built in memory. The cache copy is deleted right after sharing.
+- Edge Functions `supabase/functions/delete-account` and `supabase/functions/export-my-data`, pure rules in `supabase/functions/_shared/account-core.ts`, migration `20261129100000_account_export_limit.sql` (export rate-limit log only).
+- Screen "Your data" (`src/features/account`, route `/account-data`, linked from Profile).
+- **Re-authentication:** the person types their email and their password again; the app signs in with the password (refreshing `last_sign_in_at`) and the server accepts a deletion only if that sign-in was within 10 minutes and the typed email matches. The password goes only to the sign-in service.
+- **Sessions:** all sessions are revoked (`admin.signOut(token, 'global')`), then the auth user is deleted. An already-issued access token may stay cryptographically valid for up to its expiry (about an hour) but the user no longer exists, so every call with it fails (verified: 401).
+- **Tests:** pgTAP `account_deletion.test.sql` (23 assertions: inventory complete, all foreign keys cascade, two-person isolation, limiter privileges and behaviour), Jest (`account-core`, `account.api`, screen, export file, auth state), and `npm run test:account`, an end-to-end script against the local stack (24 checks).
+- **Public deletion page:** `public-pages/account-deletion/index.html`, a draft, not published.
+
+### Retention and backups (what we can and cannot promise)
+
+- Live database: rows are removed in the same transaction as the auth user.
+- **Backups:** the hosting provider keeps encrypted backups for a period that depends on the plan. Deleted data can persist there until they expire. We do not claim backups are erased instantly. `[VERIFY]` the period.
+- **Google (AI coach):** text already sent to the model is governed by Google's terms and cannot be recalled by us. `[VERIFY]`
+- **Legally required retention:** none known today (no payments or invoices). `[VERIFY]` with counsel, including security or abuse logs.
+
+---
+
+_The sections below are the original plan, kept for reference._
 
 Why it matters: the app stores personal and wellbeing-related data (goals, mood, stress, sleep, notes, coach conversations). People must be able to take a copy and to leave completely. App stores also expect in-app account deletion for apps with sign-up. The privacy drafts in [`legal/`](legal/) currently have to say "not yet available", which should not ship.
 

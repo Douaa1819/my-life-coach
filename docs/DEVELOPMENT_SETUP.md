@@ -99,6 +99,7 @@ Plain `http` is accepted only in development builds; production builds require `
 | `npm run test:rls`     | Two real users try to read and change each other's data via the REST API |        **yes**        |
 | `npm run test:auth`    | Sign-up, verification, reset and link handling                           |        **yes**        |
 | `npm run test:coach`   | AI Coach function end to end with a mock model (needs the steps below)   |        **yes**        |
+| `npm run test:account` | Account export and deletion end to end (`npx supabase functions serve`)  |        **yes**        |
 
 The first five commands also run in CI on every pull request. The last four need Docker and are run locally.
 
