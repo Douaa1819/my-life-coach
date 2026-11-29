@@ -1,63 +1,99 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 
-import { Chip, ErrorState, LoadingState, Screen } from '@/components/ui';
-import { useTheme } from '@/design';
+import { Pebble } from '@/components/brand';
+import { Button, Card, Screen, Text } from '@/components/ui';
+import { spacing, useTheme } from '@/design';
 import { goalHrefs } from '@/features/goals/goal-routes';
+import { isFocusGoal } from '@/features/goals/goal-progress';
 import { useGoals } from '@/features/goals/use-goals';
-import { getDailyProgress } from '@/features/missions/daily-progress';
 import { useProfile } from '@/features/profile/use-profile';
+import { CheckinCard } from '@/features/checkins/components/checkin-card';
+import { WeeklyReviewCard } from '@/features/checkins/components/weekly-review-card';
+import { TasksSection } from '@/features/tasks/components/tasks-section';
+import { localDateString } from '@/features/tasks/local-date';
 
-import { CoachEntryCard } from './components/coach-entry-card';
-import { DailyProgressCard } from './components/daily-progress-card';
-import { GoalsPreview } from './components/goals-preview';
+import { FocusCard } from './components/focus-card';
+import { GoalsSection } from './components/goals-section';
 import { HomeHeader } from './components/home-header';
-import { MissionsSection } from './components/missions-section';
+import { TodayEmpty, TodayError, TodaySkeleton } from './components/today-states';
 import { formatTodayLabel, getGreeting } from './greeting';
-import { TODAY_OVERVIEW_IS_SAMPLE } from './today-overview.api';
-import { useTodayOverview, useToggleMission } from './use-today-overview';
+
+const OTHER_GOALS_LIMIT = 3;
 
 export function HomeScreen({ now = new Date() }: { now?: Date }) {
   const { colors } = useTheme();
-  const overview = useTodayOverview();
   const profile = useProfile();
   const goals = useGoals();
-  const toggleMission = useToggleMission();
 
-  const progress = useMemo(
-    () => getDailyProgress(overview.data?.missions ?? []),
-    [overview.data?.missions],
-  );
+  const summary = useMemo(() => {
+    const counted = (goals.data ?? []).filter((goal) => goal.status !== 'archived');
+    const inFocus = counted.filter(isFocusGoal);
+    // An active goal leads; a paused one only if nothing is active.
+    const lead = inFocus.find((goal) => goal.status === 'active') ?? inFocus[0];
+    return {
+      total: counted.length,
+      reached: counted.filter((goal) => goal.status === 'completed').length,
+      lead,
+      others: inFocus.filter((goal) => goal !== lead).slice(0, OTHER_GOALS_LIMIT),
+    };
+  }, [goals.data]);
 
-  if (overview.isPending) {
-    return (
-      <Screen scroll={false}>
-        <LoadingState label="Preparing your day" />
-      </Screen>
-    );
-  }
+  const { lead } = summary;
+  const addGoal = () => router.push(goalHrefs.create);
 
-  if (overview.isError) {
-    return (
-      <Screen scroll={false}>
-        <ErrorState
-          message="We couldn't load today's plan. Check your connection and try again."
-          onRetry={() => void overview.refetch()}
+  let body;
+  if (goals.isPending) {
+    body = <TodaySkeleton />;
+  } else if (goals.isError) {
+    body = <TodayError onRetry={() => void goals.refetch()} />;
+  } else if (summary.total === 0) {
+    body = <TodayEmpty onAdd={addGoal} />;
+  } else {
+    body = (
+      <>
+        {lead ? (
+          <FocusCard
+            goal={lead}
+            onOpenGoal={() => router.push(goalHrefs.detail(lead.id))}
+            onOpenCoach={() => router.navigate('/coach')}
+          />
+        ) : (
+          <Card tone="primary">
+            <View style={styles.next}>
+              <Pebble size={96} mood="proud" />
+              <Text variant="title">Ready for the next one?</Text>
+              <Text>Every goal on your list is reached or archived. Pick what comes next.</Text>
+              <Button label="Add a goal" size="lg" fullWidth onPress={addGoal} />
+            </View>
+          </Card>
+        )}
+        <WeeklyReviewCard />
+        <TasksSection
+          taskDate={localDateString(now, profile.data?.timezone)}
+          goals={goals.data ?? []}
+          now={now.getTime()}
         />
-      </Screen>
+        <CheckinCard localDate={localDateString(now, profile.data?.timezone)} />
+        <GoalsSection
+          goals={summary.others}
+          reached={summary.reached}
+          total={summary.total}
+          onSeeAll={() => router.navigate('/goals')}
+          onOpenGoal={(goalId) => router.push(goalHrefs.detail(goalId))}
+          onAdd={addGoal}
+        />
+      </>
     );
   }
-
-  const data = overview.data;
 
   return (
     <Screen
       refreshControl={
         <RefreshControl
-          refreshing={overview.isRefetching}
+          refreshing={goals.isRefetching}
           onRefresh={() => {
-            void overview.refetch();
             void profile.refetch();
             void goals.refetch();
           }}
@@ -65,33 +101,18 @@ export function HomeScreen({ now = new Date() }: { now?: Date }) {
           colors={[colors.primary]}
         />
       }>
-      {TODAY_OVERVIEW_IS_SAMPLE && <Chip label="Sample missions · not saved" />}
       <HomeHeader
         greeting={getGreeting(now)}
         firstName={profile.data?.displayName ?? null}
         dateLabel={formatTodayLabel(now)}
-        streakDays={data.streakDays}
       />
-      <DailyProgressCard progress={progress} onPress={() => router.push('/progress')} />
-      <MissionsSection
-        missions={data.missions}
-        onToggle={(missionId) => toggleMission.mutate(missionId)}
-        onSeeAll={() => router.push('/missions')}
-      />
-      <CoachEntryCard
-        suggestion={data.coachSuggestion}
-        onOpenCoach={() => router.navigate('/coach')}
-      />
-      <GoalsPreview
-        goals={goals.data}
-        isPending={goals.isPending}
-        isError={goals.isError}
-        error={goals.error}
-        onSeeAll={() => router.navigate('/goals')}
-        onOpenGoal={(goalId) => router.push(goalHrefs.detail(goalId))}
-        onRetry={() => void goals.refetch()}
-        onAdd={() => router.push(goalHrefs.create)}
-      />
+      {body}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  next: {
+    gap: spacing.md,
+  },
+});

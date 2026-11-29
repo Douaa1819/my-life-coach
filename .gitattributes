@@ -1,0 +1,15 @@
+# Keep line endings consistent everywhere (Prettier expects LF), including on Windows where Git
+# would otherwise convert files to CRLF on checkout.
+* text=auto eol=lf
+
+# Binary files are never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.jfif binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.woff2 binary

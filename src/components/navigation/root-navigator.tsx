@@ -1,5 +1,5 @@
-import { SplashScreen, Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { SplashScreen, Stack, useSegments } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LoadingState } from '@/components/ui';
@@ -7,6 +7,8 @@ import { typography, useTheme } from '@/design';
 import { getAppRedirect } from '@/features/auth/access';
 import { AccountError } from '@/features/auth/components/account-error';
 import { useAccess } from '@/features/auth/use-access';
+import { ReminderSync } from '@/features/notifications/reminder-sync';
+import { GoalReachedHost } from '@/features/celebration/goal-reached-host';
 
 import { rootHref } from './tab-routes';
 
@@ -21,8 +23,11 @@ export function RootNavigator() {
   const { colors } = useTheme();
   const access = useAccess();
   const isLoading = access === 'loading';
-  const [splashTimedOut, setSplashTimedOut] = useState(false);
-  const showLoader = isLoading && splashTimedOut;
+  // A cold load of a protected URL (a refresh on a goal, a deep link) stays mounted while
+  // access resolves, so the router does not redirect it to Home. The loader hides it until
+  // then. Auth screens are not covered: they are the open branch while loading.
+  const isAuthRoute = (useSegments() as string[])[0] === '(auth)';
+  const showLoader = isLoading && !isAuthRoute;
   const isCovered = showLoader || access === 'accountError';
 
   useEffect(() => {
@@ -30,10 +35,7 @@ export function RootNavigator() {
       SplashScreen.hide();
       return;
     }
-    const timer = setTimeout(() => {
-      setSplashTimedOut(true);
-      SplashScreen.hide();
-    }, SPLASH_TIMEOUT_MS);
+    const timer = setTimeout(() => SplashScreen.hide(), SPLASH_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [isLoading]);
 
@@ -49,10 +51,12 @@ export function RootNavigator() {
             headerShadowVisible: false,
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.text,
-            headerTitleStyle: { fontWeight: typography.headline.fontWeight },
+            headerTitleStyle: { fontFamily: typography.headline.fontFamily },
             contentStyle: { backgroundColor: colors.background },
           }}>
-          <Stack.Protected guard={access === 'app'} redirectTo={getAppRedirect(access)}>
+          <Stack.Protected
+            guard={access === 'app' || access === 'loading'}
+            redirectTo={getAppRedirect(access)}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="goal" options={{ headerShown: false }} />
             <Stack.Screen name="missions" options={{ title: "Today's missions" }} />
@@ -75,6 +79,8 @@ export function RootNavigator() {
           <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
         </Stack>
       </View>
+      {access === 'app' && <GoalReachedHost />}
+      {access === 'app' && <ReminderSync />}
       {showLoader && (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]}>
           <LoadingState label="Restoring your session" />
