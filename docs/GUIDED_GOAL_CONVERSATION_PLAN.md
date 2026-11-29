@@ -1,6 +1,6 @@
 # Guided goal conversation: implementation plan and UX flow
 
-**Status: PLAN ONLY (revision 4: AI-first, with the owner's question refinements). Nothing here is built. G1 does not start until the product owner gives final approval of this revision.**
+**Status: PLAN ONLY (revision 5: Gemini Free Tier for development and controlled testing only). Nothing here is built. G1 does not start until the product owner gives final approval of this revision.**
 
 ## 1. Goal
 
@@ -16,6 +16,7 @@ A real coaching conversation, not a questionnaire. Pebble asks one warm question
 | D4  | Warm, simple, non-judgmental; nothing sensitive or difficult may block progress. The seven questions are the framework's checklist and the manual path's wording, with the owner's refinements: "Not sure yet" leaves the area unset; "I'd rather not say" is fully valid; timeframe and minutes are editable suggestions; obstacles and the first small action (10 minutes or less) stay separate (section 8).       |
 | D5  | Guided conversation is the recommended default for the first goal in onboarding; quick form clearly available; skippable. (Unchanged.)                                                                                                                                                                                                                                                                                |
 | D6  | "Add to today" is optional; a task is never created without confirmation. (Unchanged.)                                                                                                                                                                                                                                                                                                                                |
+| D7  | **Free Tier for development and controlled testing only (owner decision).** Synthetic or non-sensitive data only, an explicit notice before every AI test, enforced by the function itself. **Not enabled for real users or production** until the data-use terms are reviewed and a privacy-preserving tier is approved. No billing change and no cost without explicit approval (section 10a).                      |
 
 ## 3. Principles and hard rules for the AI
 
@@ -210,6 +211,50 @@ Cost per conversation = (input tokens ÷ 1,000,000 × input price) + (output tok
 - A global daily ceiling and a Google-side budget alert are rollout prerequisites (already in the rollout checklist); a hard stop if the budget cap is reached makes the function fail closed to the manual path.
 - Message length 2000, history 12, output tokens capped, 15-second timeout, one retry at most.
 
+## 10a. Free Tier development mode (D7, approved for development and controlled testing only)
+
+### What Google's terms say (read on 2026-11-29; `[VERIFY]` again before any decision)
+
+Sources: Google's Gemini API terms (effective March 23, 2026), pricing, rate-limit and models pages (Google has moved the `ai.google.dev` docs to `aistudio.google.com/docs/...`). The pages show no "last updated" date, so they are re-read at G5 and before any go-live decision.
+
+- **Unpaid (Free) services:** Google may use submitted prompts and responses "to provide, improve, and develop Google products and services and machine learning technologies", and **human reviewers may read, annotate and process the input and output.** The terms say: _"Do not submit sensitive, confidential, or personal information to the Unpaid Services."_ Every free-tier model on the pricing page shows "Used to improve our products: Yes".
+- **Paid services:** Google states it does not use prompts or responses to improve its products; prompts are logged for a limited period only to detect and prevent policy violations.
+- **Age and use:** 18 or older, for developers building for professional or business purposes.
+- **Regions:** Google requires **Paid Services** when an API client is made available to users in the EEA, Switzerland or the United Kingdom.
+- **Search grounding:** never enabled in this feature (it adds 30-day storage).
+- **Conclusion:** the Free Tier is acceptable only for synthetic or non-sensitive test content typed by the owner or testers who understand the notice. A real person's goals, health, money, family or feelings must never go through it. Real users, the EEA, UK and Switzerland, and production all need a paid, no-training tier approved by the owner (D7b).
+
+### Model choice (verify before selecting)
+
+Reported by Google's pricing and models pages today, with a Stable badge and a free tier: `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-3.1-flash-lite`. Several 2.5 models are deprecated, with requests re-routed from Dec 1, 2026, so they are **not** chosen. Proposed development default: **`gemini-3.5-flash-lite`** (Stable, free, light and fast, which suits short coaching turns). **`gemini-3.6-flash`** is the quality alternative, compared in the G5 persona test. The identifier lives only in the `GEMINI_MODEL` secret or local env file, never in code, so changing it needs no release.
+
+**Not yet verified, so no number is invented here:** the free-tier requests per minute, tokens per minute and requests per day for these models. Google's rate-limit page does not list them; they appear only in the signed-in AI Studio rate-limit view for the owner's own project, and developers report they change without notice. Limits apply per Google project, not per API key. **Owner step at G5:** open that view and tell me the limits for the chosen model (no key or secret involved); I record them in `docs/LOCAL_GEMINI_TESTING.md`.
+
+### How "synthetic data only" is enforced in code (fail closed)
+
+- New value `GEMINI_TIER` (secret or local env) accepts exactly `free_dev` or `paid_approved`. **Unset or anything else: the function refuses to call Gemini** and the app falls back to the manual path. `paid_approved` is not set anywhere until the owner approves a tier.
+- In `free_dev` mode the function **only serves allow-listed test accounts** (secret `DISCOVERY_TEST_USER_IDS`, user ids the owner creates for testing) and only when the request carries `test_notice_ack = true`. Any other account gets `unavailable` (manual path). A real user who reaches a deployed function cannot send text to the Free Tier, even by accident.
+- **Notice before every AI test:** at the start of each AI conversation in `free_dev` mode the app shows a fixed screen: _"Test mode. This AI uses Google's free Gemini service. Google may keep and read what you type here to improve its products, including people reviewing it. Only type made-up or non-sensitive examples, never real personal details."_ with **I understand, continue** and **Use simple questions instead**. The acknowledgement is sent with each conversation start and checked server-side. Declining goes straight to the manual path.
+- Local development uses test accounts on the local stack and the mock Gemini by default. The real Free Tier is used only in the explicit G5 local test, with the owner's git-ignored env file (never typed into chat) and made-up persona text only.
+- The existing hosted `GEMINI_API_KEY` stays as it is. **I do not know whether that key belongs to a free or paid Google project**; until you confirm, treat it as Free Tier. The same applies to the existing `coach-chat`: it must not be enabled for real users' conversations on a free-tier key either (recorded in the rollout checklist).
+
+### Limits (server-side, unchanged)
+
+14 turns per conversation, 40 AI calls per person per day and 6 per minute, enforced atomically in the database by `discovery_try_consume`, independent of Google's own quota. Our limits can only be tighter than Google's.
+
+### When a quota is reached
+
+| Cause                                                       | Detected by                                                 | What the person sees                                                                                                                  |
+| ----------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Our daily or per-minute limit                               | `discovery_try_consume` returns `daily_limit` or `too_fast` | "Pebble needs a rest for today. You can carry on with a few simple questions, or come back tomorrow." / "One moment, then try again." |
+| Google's free-tier quota (HTTP 429 or `RESOURCE_EXHAUSTED`) | The function, mapped to `quota_exceeded`                    | "Pebble's AI helper is busy right now. Let's keep going with simple questions. Everything you've said is saved."                      |
+
+On a Google 429 the function does not retry in a loop and honours any `Retry-After`; the app does not offer "Try again" for a few minutes. The draft is kept, the manual path continues from where the person is, and the conversation can resume with AI later. Neither case shows a technical error, a countdown or any pressure. Both are covered by tests (section 12).
+
+### Costs and billing
+
+The Free Tier costs nothing. **No billing is set up, upgraded or approved.** A paid tier needs the owner's explicit written approval naming the model and a budget cap, and is a separate gate in `docs/HOSTED_ROLLOUT_CHECKLIST.md`. The formula in section 10 stays as the plan for that later decision.
+
 ## 11. Error handling
 
 Stable error codes reach the app only; each maps to one fixed kind message and a path forward (retry, manual path, save for later). Malformed, empty, too long, off-topic, unsafe or non-JSON model output after one retry counts as `unavailable`. Slot updates not grounded in the person's words are dropped. A proposal that fails validation (too many items, wrong levels, over time, over length) is rejected and falls back to a code-built roadmap skeleton the person can edit, or to the manual path. Network loss keeps the typed message and offers retry. Nothing partial is ever saved: saving is the single transactional function.
@@ -217,6 +262,7 @@ Stable error codes reach the app only; each maps to one fixed kind message and a
 ## 12. Tests
 
 - **Pure logic (Jest, `discovery-core`):** phase machine for every path (vague, clear, multiple goals, skip everything, back, show-me-now, turn limit), request parsing and limits, slot update grounding (invented facts dropped), output validation (malformed, extra keys, oversized, wrong types, non-JSON), SMART/roadmap validation (levels, counts, minutes within daily time, no model-set dates), crisis detection in conversation and in slots, prompt-injection strings in messages (treated as data), language handling.
+- **Free-tier guards (Jest and `test:discovery`):** `GEMINI_TIER` unset or invalid refuses; `free_dev` refuses accounts not in the allow-list and requests without `test_notice_ack`; `paid_approved` is never accepted from the client; Google 429 and `RESOURCE_EXHAUSTED` map to `quota_exceeded` with no retry loop and the draft kept; our own limit maps to `daily_limit` or `too_fast`; the 14-turn and 40-calls-per-day limits are enforced in the database under concurrency; the manual path continues from the saved draft after either quota.
 - **Mock Gemini (extend `mock-gemini.mjs`, `test:discovery` script):** end to end against the local stack: unauthenticated, no consent, consent given, a full conversation to a proposal, rate limits per minute and per day, turn cap, timeout, Google 429 and 500, malformed JSON, crisis without a model call, another person's draft refused, no goal or task created by the function, secrets never in responses.
 - **pgTAP:** `goal_drafts` RLS isolation, validation trigger, expiry hiding and purge, `create_goal_from_draft` atomic (all or nothing, cannot use another person's draft, `keep` path, plan items and goal consistent, XP unaffected), limiter privileges and behaviour, cascade on account delete, export inventory, consent column.
 - **Components (RNTL):** consent screen (declining goes manual), chat (quick replies, free text, skip, back, show-me-now, switch to simple questions), typing and error states, fallback message and manual path pre-filled from the draft, draft card resume/delete, review edit and per-level remove, keep-conversation switch off by default, save success and failure (draft kept), "Add to today" creates a task only after the tap.
@@ -237,17 +283,17 @@ Stable error codes reach the app only; each maps to one fixed kind message and a
 
 ## 14. Risks
 
-| Risk                                  | Mitigation                                                                                  |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Feels like a form, or rambles         | Model writes wording only; short replies; code-directed phases; real-Gemini rubric review   |
-| Model invents facts or gives advice   | Strict prompt; grounding check on slot updates; no personal data sent; output validation    |
-| Pressure or harm in sensitive topics  | Tone rules, skip always allowed, crisis path without a model, persona tests                 |
-| Cost surprise                         | Per-user limits, turn caps, token caps, global budget alert, fail closed to manual          |
-| Free-tier data used for training      | D7: paid tier or terms verified before real users; consent screen; no personal context sent |
-| Prompt injection                      | Inputs are data; no tools; output validated; the model cannot write anything                |
-| Gemini outage or slowness             | 15 s timeout, one retry, graceful manual path with the draft kept                           |
-| Half-saved goal                       | Single transactional function, saved only on confirmation                                   |
-| Stale drafts and stored conversations | 30-day expiry, deleted on save, delete button, deleted with the account                     |
+| Risk                                                                  | Mitigation                                                                                                                                |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Feels like a form, or rambles                                         | Model writes wording only; short replies; code-directed phases; real-Gemini rubric review                                                 |
+| Model invents facts or gives advice                                   | Strict prompt; grounding check on slot updates; no personal data sent; output validation                                                  |
+| Pressure or harm in sensitive topics                                  | Tone rules, skip always allowed, crisis path without a model, persona tests                                                               |
+| Cost surprise                                                         | Per-user limits, turn caps, token caps, global budget alert, fail closed to manual                                                        |
+| Free-tier data used to improve Google products and reviewed by humans | Synthetic data only; test-account allow-list and notice enforced by the function; fail closed; paid tier approved before real users (D7b) |
+| Prompt injection                                                      | Inputs are data; no tools; output validated; the model cannot write anything                                                              |
+| Gemini outage or slowness                                             | 15 s timeout, one retry, graceful manual path with the draft kept                                                                         |
+| Half-saved goal                                                       | Single transactional function, saved only on confirmation                                                                                 |
+| Stale drafts and stored conversations                                 | 30-day expiry, deleted on save, delete button, deleted with the account                                                                   |
 
 ## 15. Out of scope
 
@@ -255,8 +301,10 @@ Streaming or voice, using existing goals/check-ins as context inside this conver
 
 ## 16. Decisions needed from the owner
 
-- **Approve revision 3** as the plan (AI-led, framework-directed, manual fallback).
-- **D7 (new, blocking for real users):** which Gemini tier and model? A paid tier with terms that do not use content for training is recommended before any real user data. Cost formula is filled in once chosen.
+- **Approve revision 5** as the plan (AI-led, framework-directed, manual fallback, Free Tier for development only).
+- **D13:** development model: `gemini-3.5-flash-lite` (proposed) or `gemini-3.6-flash`; and the free-tier limits you see in AI Studio for it (section 10a).
+- **D14:** the test-account allow-list (`DISCOVERY_TEST_USER_IDS`) and the fail-closed `GEMINI_TIER` rule: agreed?
+- **D7 (decided):** Free Tier for development and controlled testing only (section 10a). **D7b (still blocking for real users and production):** which privacy-preserving paid tier, model and cost cap, decided after the data-use terms are reviewed. Original question: which Gemini tier and model? A paid tier with terms that do not use content for training is recommended before any real user data. Cost formula is filled in once chosen.
 - **D8:** daily limit 40 AI calls and 14 turns per conversation: right, or different?
 - **D9:** Is the 5-year vision stored as one short text on the goal (proposed) acceptable, since the current planning tables have no 5-year level?
 - **D10:** Roadmap items saved as active once the person confirms (proposed), with daily actions kept as text on the weekly item and only the first step offered as a task?

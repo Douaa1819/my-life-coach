@@ -103,3 +103,14 @@ Write down anything surprising (tone, accuracy, unsafe advice, wrong language). 
 ## Stopping and cleaning up
 
 Press `Ctrl+C` in the function terminal. The env file stays on your machine; delete it when you are done if you wish. Nothing was deployed and no hosted setting changed.
+
+## Free Tier notice (read before any real Gemini call)
+
+If the key belongs to a Google project on the **Free Tier**, Google may keep what is sent, use it to improve its products, and have people review it (Gemini API terms, checked 2026-11-29, `[VERIFY]` again). Google's terms say not to submit sensitive, confidential or personal information to unpaid services. So in every local test:
+
+- Type only **made-up** text: invented personas and goals, no real names, health, money, family or feelings, and nothing copied from your real life or real users.
+- Use throwaway test accounts on the local stack only.
+- Free-tier request and token limits are per Google project and can change; see them in the AI Studio rate-limit view of the project that owns the key. A 429 is expected sometimes and is handled as "quota reached".
+- The key lives only in the git-ignored env file or Supabase secrets, never in chat, the app, the repo or logs.
+
+The guided goal conversation (planned) additionally refuses to run unless `GEMINI_TIER=free_dev` or `paid_approved` is set; see [GUIDED_GOAL_CONVERSATION_PLAN.md](GUIDED_GOAL_CONVERSATION_PLAN.md) section 10a.

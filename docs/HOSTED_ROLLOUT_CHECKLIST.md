@@ -63,3 +63,11 @@ What the assistant will never do without a gate: connect to the hosted project, 
 - Functions: redeploy the previous version or delete the function; the app degrades gracefully ("coach unavailable").
 - Migrations: forward-fix with a new migration; do not edit applied ones. Restore from backup only as a last resort.
 - Secrets: rotate in the Google console and update the Supabase secret.
+
+## Free Tier restriction (applies to every AI gate above)
+
+Until the owner approves a privacy-preserving paid tier in writing, **no real user's conversation may reach Gemini.** The Free Tier lets Google use and human-review submitted content and its terms prohibit sensitive or personal data and require paid services for users in the EEA, Switzerland and the UK (`[VERIFY]`). Consequences:
+
+- Gates 4 to 6 (secrets and function deployments) may deploy `coach-chat` and the future `goal-conversation` only in test mode: `GEMINI_TIER=free_dev` with an allow-list of test accounts (`DISCOVERY_TEST_USER_IDS`), and `coach-chat` likewise gated before it is exposed to anyone other than the owner.
+- Before Gate 4, confirm with the owner whether the existing hosted `GEMINI_API_KEY` belongs to a Free or Paid Google project (read in the Google console by the owner; the value is never shown to the assistant).
+- Gate 9 (mobile build for real users) and Gate 10 (store submission) are blocked until `GEMINI_TIER=paid_approved` is approved, with a named model and budget cap, and the Privacy Policy and AI disclosure are reviewed. No billing is changed or upgraded without explicit written approval.
