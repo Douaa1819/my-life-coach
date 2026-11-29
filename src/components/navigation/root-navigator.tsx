@@ -61,6 +61,7 @@ export function RootNavigator() {
             <Stack.Screen name="goal" options={{ headerShown: false }} />
             <Stack.Screen name="missions" options={{ title: "Today's missions" }} />
             <Stack.Screen name="progress" options={{ title: 'Progress' }} />
+            <Stack.Screen name="account-data" options={{ title: 'Your data' }} />
           </Stack.Protected>
           <Stack.Protected guard={access === 'onboarding'} redirectTo={rootHref}>
             <Stack.Screen name="onboarding" options={{ headerShown: false }} />

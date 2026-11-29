@@ -41,3 +41,12 @@ For testing without a real key, set `GEMINI_API_BASE` to a local mock server tha
 
 Deploying is a separate, explicitly approved step (`supabase functions deploy` and
 `supabase secrets set`). Nothing in this repository deploys anything.
+
+## `export-my-data` and `delete-account`: your data, your choice (B8)
+
+Both run locally with no secrets (`npx supabase functions serve`), then `npm run test:account`.
+
+- **`export-my-data`**: returns one JSON document with the caller's own rows from 17 personal tables, read **as the caller** (row level security). The service role is used only for the "one export per 10 minutes" counter. The response is `Cache-Control: no-store` and nothing from it is logged. Password hashes, sessions and tokens are never included.
+- **`delete-account`**: needs the caller's JWT, the typed account email, and a password sign-in within the last 10 minutes. It signs every session out, then deletes the auth user with the admin API; every personal table references `auth.users` with `on delete cascade`, so the rows go with it. Failures return only a stable code (`invalid_input`, `email_mismatch`, `reauth_required`, `unavailable`) and log no personal data.
+
+Deploying either is a separate approval. See `docs/B8_ACCOUNT_DELETION_AND_EXPORT_PLAN.md` and `docs/HOSTED_ROLLOUT_CHECKLIST.md`.

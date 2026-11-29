@@ -161,6 +161,12 @@ export function WelcomeScreen() {
         {state.notice === 'sessionExpired' && (
           <InlineMessage tone="info" message={getAuthErrorMessage('sessionExpired')} />
         )}
+        {state.notice === 'accountDeleted' && (
+          <InlineMessage
+            tone="success"
+            message="Your account and data have been deleted. Take care of yourself."
+          />
+        )}
         <Button
           label="Create an account"
           size="lg"

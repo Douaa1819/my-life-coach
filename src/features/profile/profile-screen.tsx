@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
@@ -163,9 +164,20 @@ export function ProfileScreen() {
         </View>
       </Card>
 
-      <Text variant="caption" color="textSecondary">
-        Coaching preferences, notifications and privacy settings arrive in a later phase.
-      </Text>
+      <Card>
+        <View style={styles.form}>
+          <Text variant="headline">Your data</Text>
+          <Text variant="bodySmall" color="textSecondary">
+            Download a copy of everything stored about you, or delete your account.
+          </Text>
+          <Button
+            variant="secondary"
+            label="Download or delete my data"
+            fullWidth
+            onPress={() => router.push('/account-data')}
+          />
+        </View>
+      </Card>
 
       <Button
         variant="secondary"
