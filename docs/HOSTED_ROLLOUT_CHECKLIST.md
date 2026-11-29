@@ -25,15 +25,27 @@ See also [`PRODUCTION.md`](PRODUCTION.md) for the preparation checklists.
 7. B8 account deletion and export deployed and smoke-tested (required for stores); the public deletion page (`public-pages/`) filled in and approved.
 8. Privacy Policy and Terms reviewed by a qualified person.
 
-## Order of operations (each step needs its own approval)
+## Order of operations with approval gates
 
-1. **Read-only inspection:** list applied migrations and existing secret names (not values). Approval needed because it connects to the hosted project.
-2. **Backup:** confirm a recent backup exists before any schema change.
-3. **Migrations:** apply in timestamp order. They are additive; the `mood` constraint change is the one to review (it enforces the emotion-to-score mapping on new rows; rows without an emotion stay valid).
-4. **Secrets:** confirm `GEMINI_MODEL` is set; the model name is a product decision.
-5. **Deploy `coach-chat`:** JWT verification on (default).
-6. **Smoke test** with a throwaway account on the hosted project, then delete that account.
-7. **Mobile build** pointing at the hosted URL and the public anon key only. Never the service role key, never the Gemini key.
+**Rule: every gate below is a stop sign.** The assistant prepares the exact command and its expected effect, then waits for the product owner to write "approved: Gate N" in chat. One approval covers that gate only, never the next one, never a retry with different arguments. If anything unexpected appears, stop and report. Nothing is run against the hosted project before Gate 1.
+
+| Gate | Action (hosted)                                                                               | What the assistant shows first                                        | Reversible?                       | Stop and ask if                                           |
+| ---- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
+| 0    | Prerequisites above complete (no hosted contact)                                              | Checklist with each item ticked and evidence                          | n/a                               | any item is open                                          |
+| 1    | **Read-only inspection:** list applied migrations and secret names only                       | The exact read-only commands; confirmation that no values are printed | yes (read only)                   | secret values would be shown; schema differs unexpectedly |
+| 2    | **Backup check:** confirm a recent backup exists                                              | Where it is checked (dashboard) and what "recent" means               | yes                               | no backup, or retention unknown                           |
+| 3    | **Apply migrations** in timestamp order (additive; review the `mood` constraint)              | Read-only diff of hosted vs local, the migration list, rollback note  | **forward-fix only**              | diff shows hosted-only changes or drift                   |
+| 4    | **Confirm secrets** `GEMINI_MODEL` (name is a product decision) and `GEMINI_API_KEY` exist    | Names only, never values; the model name to set, if missing           | yes (rotate)                      | model name undecided; budget alert missing                |
+| 5    | **Deploy `coach-chat`** (JWT verification on)                                                 | Function name, project ref, version being deployed (commit id)        | yes (redeploy or delete)          | project ref is not the intended one                       |
+| 6    | **Deploy `delete-account` and `export-my-data`** (JWT on, no new secrets)                     | Same as Gate 5 plus the migration status from Gate 3                  | yes (delete the function)         | Gate 3 not done                                           |
+| 7    | **Smoke test** with one throwaway account, then delete it through the app's own deletion flow | The test script, the account email to be used, what is checked        | the account is deleted afterwards | any check fails; stop, do not retry blindly               |
+| 8    | **Publish the public deletion page** (`public-pages/`)                                        | Final reviewed page, host, URL                                        | yes (unpublish)                   | legal review or `[PLACEHOLDER]` items still open          |
+| 9    | **Mobile build** against the hosted URL and the public anon key only                          | `eas.json` profile, env names (never values), build target            | n/a                               | any service-role or Gemini key would enter the build      |
+| 10   | **Store submission** (Play and App Store)                                                     | Listing text, privacy answers, deletion URL, review notes             | no                                | any legal draft is unreviewed                             |
+
+Paid or irreversible items (Google billing changes, custom SMTP, paid Supabase tier, store fees, store submission) need a separate explicit approval that names the cost.
+
+What the assistant will never do without a gate: connect to the hosted project, run `supabase link`, `db push`, `functions deploy`, `secrets set`, or print any secret value.
 
 ## Risks
 
