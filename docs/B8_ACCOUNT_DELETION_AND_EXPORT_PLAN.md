@@ -101,3 +101,7 @@ Deploying both functions to the hosted project, setting nothing new except that 
 2. Export format: JSON only (recommended), or also a readable PDF/CSV later?
 3. May the file-based export add `expo-sharing`, or use the built-in share sheet with text only?
 4. Should deletion also be offered on the web, outside the app (store policies often expect a web URL)? `[VERIFY]` current store requirements.
+
+## Future tables
+
+The planned `goal_drafts` table (guided goal conversation) must cascade on account deletion and be added to `EXPORT_TABLES` and the export; the `account_deletion` pgTAP inventory test fails until it is. See [GUIDED_GOAL_CONVERSATION_PLAN.md](GUIDED_GOAL_CONVERSATION_PLAN.md).

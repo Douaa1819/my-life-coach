@@ -1,6 +1,6 @@
 # Guided goal conversation: implementation plan and UX flow
 
-**Status: PLAN ONLY (revision 3: D1 reversed, Gemini is part of version 1). Nothing here is built. Implementation starts only after the product owner approves this revision.**
+**Status: PLAN ONLY (revision 4: AI-first, with the owner's question refinements). Nothing here is built. G1 does not start until the product owner gives final approval of this revision.**
 
 ## 1. Goal
 
@@ -8,14 +8,14 @@ A real coaching conversation, not a questionnaire. Pebble asks one warm question
 
 ## 2. Decisions
 
-| #   | Decision                                                                                                                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | **Revised by the owner: Gemini is in the first version.** Conversation is AI-led inside a structured framework (section 4), through a new Edge Function. A manual path always works (section 8).        |
-| D2  | Server-side drafts protected by RLS; resume, delete, abandon; retention rule; removed on account deletion. (Unchanged.)                                                                                 |
-| D3  | Privacy first: raw conversation deleted after the goal is created unless the person opts in, and they can delete it later. (Unchanged, now covers the transcript.)                                      |
-| D4  | Warm, simple, non-judgmental; nothing sensitive or difficult may block progress. The earlier seven questions become the **manual path** and the framework's checklist; their wording stays (section 8). |
-| D5  | Guided conversation is the recommended default for the first goal in onboarding; quick form clearly available; skippable. (Unchanged.)                                                                  |
-| D6  | "Add to today" is optional; a task is never created without confirmation. (Unchanged.)                                                                                                                  |
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Gemini is in the first implementation (owner decision).** The coach leads a natural, one-question-at-a-time conversation through a Supabase Edge Function; the API key never reaches the app. The seven questions are a **flexible framework, not a script**: the model may reorder, merge, skip or rephrase them and never repeats a question the person already answered. A manual path always works (section 8). |
+| D2  | Server-side drafts protected by RLS; resume, delete, abandon; retention rule; removed on account deletion. (Unchanged.)                                                                                                                                                                                                                                                                                               |
+| D3  | Privacy first: raw conversation deleted after the goal is created unless the person opts in, and they can delete it later. (Unchanged, now covers the transcript.)                                                                                                                                                                                                                                                    |
+| D4  | Warm, simple, non-judgmental; nothing sensitive or difficult may block progress. The seven questions are the framework's checklist and the manual path's wording, with the owner's refinements: "Not sure yet" leaves the area unset; "I'd rather not say" is fully valid; timeframe and minutes are editable suggestions; obstacles and the first small action (10 minutes or less) stay separate (section 8).       |
+| D5  | Guided conversation is the recommended default for the first goal in onboarding; quick form clearly available; skippable. (Unchanged.)                                                                                                                                                                                                                                                                                |
+| D6  | "Add to today" is optional; a task is never created without confirmation. (Unchanged.)                                                                                                                                                                                                                                                                                                                                |
 
 ## 3. Principles and hard rules for the AI
 
@@ -35,17 +35,17 @@ The conversation is **model-written, code-directed.** The server keeps a small s
 
 **Slots** (all optional except the wish):
 
-| Slot            | Meaning                                                        | Fixed question key |
-| --------------- | -------------------------------------------------------------- | ------------------ |
-| `area`          | one of the six categories, or "unsure"                         | `area`             |
-| `wish`          | what the person wants to change, in their words (**required**) | `wish`             |
-| `why`           | why it matters                                                 | `why`              |
-| `measure`       | how they will know (words, optional number and unit)           | `measure`          |
-| `starting`      | where they are today                                           | `starting`         |
-| `horizon`       | 3 months, 6 months, 1 year, 5 years                            | `horizon`          |
-| `daily_minutes` | realistic time on a normal day                                 | `daily_minutes`    |
-| `obstacles`     | what might get in the way                                      | `obstacles`        |
-| `first_step`    | one tiny step                                                  | `first_step`       |
+| Slot            | Meaning                                                                                                                               | Fixed question key |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `area`          | one of the six categories, **or unset** ("Not sure yet" is a real answer: the coach helps clarify it; it is never filled in silently) | `area`             |
+| `wish`          | what the person wants to change, in their words (**required**)                                                                        | `wish`             |
+| `why`           | why it matters                                                                                                                        | `why`              |
+| `measure`       | how they will know (words, optional number and unit)                                                                                  | `measure`          |
+| `starting`      | where they are today ("I'd rather not say" is a valid, recorded choice, never retried)                                                | `starting`         |
+| `horizon`       | 3 months, 6 months, 1 year, 5 years (suggested, editable, never decided for them)                                                     | `horizon`          |
+| `daily_minutes` | realistic time on a normal day (suggested, editable)                                                                                  | `daily_minutes`    |
+| `obstacles`     | what might get in the way (kept separate from the next slot)                                                                          | `obstacles`        |
+| `first_step`    | one small action of **10 minutes or less** (code rejects a longer one and the coach is asked to shrink it)                            | `first_step`       |
 
 **Phases** (a deterministic machine in `discovery-core.ts`, no model involvement in transitions):
 
@@ -91,6 +91,30 @@ Proposal (editable): _"In 3 months I want more energy for my days by moving for 
 > **Pebble:** That's completely fine, you don't have to share. We can keep it simple: would you like to pick an area, like health, career or relationships, and I'll help from there? Or you can write a goal in your own words whenever you like.
 > _[Pick an area] [Simple questions instead] [Write it myself]_
 
+### Example 2b: "Not sure yet", "I'd rather not say", suggestions and a small action
+
+> **Pebble:** Which part of your life would you like to take care of? Pick one, or say "not sure yet".
+> **You:** Not sure yet
+> **Pebble:** That's completely fine, we'll figure it out together. What's been on your mind lately that you'd like to feel different?
+> **You:** I feel stuck. Same routine every day.
+> **Pebble:** Feeling stuck is really common, and it can be a good sign you're ready for a change. If your days felt less stuck, what would be happening in them?
+> _[More variety] [More time for me] [Something new to learn] [Not sure]_
+> **You:** Something new to learn
+> **Pebble:** Lovely. It sounds like this could be about learning. Does that fit, or would another area feel closer? _[Learning fits] [Something else]_
+> **You:** Learning fits
+> **Pebble:** Great. Where are you with it today? You can also say "I'd rather not say".
+> **You:** I'd rather not say
+> **Pebble:** Of course. We'll start from wherever you are. How much time could you give it on a normal day? A good starting point might be 15 minutes, but that's only a suggestion. Choose what fits your life.
+> _[10 minutes] [15 minutes] [30 minutes] [It varies]_
+> **You:** 20
+> **Pebble:** 20 minutes it is. Is anything likely to make this harder? You can skip this.
+> **You:** my energy after work
+> **Pebble:** That makes sense, thank you. Here is something separate: what is one small step you could take in 10 minutes or less?
+> **You:** pick the thing i want to learn
+> **Pebble:** That's a good, small first step. I've put a first draft together. Everything is yours to change. _[Show me]_
+
+Here the area was unset until the person confirmed "Learning fits"; "I'd rather not say" was accepted without a follow-up; the time was a suggestion the person replaced; obstacle and first step were two separate questions.
+
 ### Example 3: crisis wording (no AI call)
 
 > **You:** (text suggesting they may hurt themselves)
@@ -104,7 +128,7 @@ Proposal (editable): _"In 3 months I want more energy for my days by moving for 
 
 1. **Your goal:** SMART wording (specific, measurable, achievable, relevant, time-bound) as editable text plus the person's measure and time frame. Pebble points out any part it assumed, marked "My suggestion, change it if it doesn't fit".
 2. **Your roadmap** (section 6), each level a row with a checkbox (on by default), editable inline, and **Remove**.
-3. **Keep my original conversation** switch (off by default, explained, D3).
+3. **Keep my original conversation** switch (off by default). Explained in plain words: "Off: your conversation is deleted as soon as the goal is saved. On: it stays in your account so you can read it again. You can turn this off and delete it any time from the goal." It is fully reversible: the goal detail shows "Your original conversation" with **Stop keeping it and delete it**; deleting the goal or the account removes it too.
 4. **Save my goal** (primary) · **Back to the conversation** · **Discard**.
 5. After saving, if a first step exists: **Add to today** / **Not now** (D6). Nothing else is added to the task list.
 
@@ -149,15 +173,15 @@ Triggers: no `GEMINI_MODEL`/key, timeout (about 15 s), Google error, quota, malf
 
 - The person sees a fixed, kind message (Example 4) and three choices: **Continue with simple questions**, **Try again**, **Save for later**.
 - The **manual path** asks the same slots one screen at a time with fixed wording, all skippable except the wish. Everything already said stays in the draft and pre-fills the manual screens.
-- The manual wording (approved earlier in principle, unchanged):
-  1. "Which part of your life would you like to take care of?" (six area cards plus "Not sure yet")
-  2. "What would you like to be different? Say it in your own words." (**required**; example chips; "Use the quick form instead")
-  3. "Why does this matter to you? Only if you feel like sharing."
-  4. "How will you know you're getting there? What would you notice?" (optional number and unit)
-  5. "Where are you with this today?" (skip label "I'd rather not say")
-  6. "When would you like to see a change, and how much time could you give it on a normal day?" (6 months and "It varies" preselected)
-  7. "Is anything likely to make this harder?" and "What is one tiny step you could take that takes ten minutes or less?"
-- On the manual path the review screen builds the goal sentence by code from the answers (nothing invented), and the person can optionally tap **Ask Pebble to suggest a roadmap** later when the AI is available. Defaults when skipped: Personal growth, 6 months, "It varies".
+- The manual wording (the framework checklist; on the AI path the model rephrases these naturally and may skip or merge them). Every step has Continue, Skip and Back; only Step 2 has no Skip.
+  1. **Area.** "Which part of your life would you like to take care of?" Six area cards plus **"Not sure yet"**. "Not sure yet" keeps the area **unset**; nothing is assigned. On the AI path the coach helps work it out; on the manual path it stays unset until the review screen (below).
+  2. **Wish (the only required step).** "What would you like to be different? Say it in your own words." Short text, example chips, and "Use the quick form instead".
+  3. **Why.** "Why does this matter to you? Only if you feel like sharing."
+  4. **Measure.** "How will you know you're getting there? What would you notice?" Optional number and unit.
+  5. **Starting point.** "Where are you with this today?" Chips "Just thinking about it", "I've tried before", "I'm already on my way", and **"I'd rather not say"**, which is a complete answer: recorded as chosen, never asked again, never flagged, and no later screen shows it as missing.
+  6. **Timing and time.** "When would you like to see a change, and how much time could you give it on a normal day?" The screen shows a **suggestion** ("A good starting point might be 6 months and about 15 minutes a day") labelled _"Just a suggestion. Change it to whatever fits your life."_ Nothing is pre-selected as if decided; the person accepts the hint with one tap or replaces it. Skipping leaves both unset, and the review screen asks again as editable suggestions.
+  7. **Two separate parts.** **7a. Obstacles:** "Is anything likely to make this harder?" with chips and optional text. **7b. First small action:** "What is one small step you could take in 10 minutes or less?" with realistic chips ("Write down why this matters", "Put 10 minutes in my calendar", "Tell someone I trust"). An action that implies more than 10 minutes is gently reduced ("Could we make that even smaller, something for 10 minutes?"). Stored separately; either part can be skipped.
+- On the manual path the review screen builds the goal sentence by code from the answers (nothing invented), and the person can optionally tap **Ask Pebble to suggest a roadmap** later when the AI is available. Nothing is defaulted silently: on the review screen an unset area, time frame and daily time appear as **editable suggestions** labelled "My suggestion, change it if it doesn't fit", and the person confirms or changes each. **Area is the one thing a saved goal needs** (`goals.category` is required by the database), so the review asks "Which area fits best?" with the coach's suggestion highlighted and the person taps to confirm (see D12).
 - The quick form remains a third option at all times.
 
 ## 9. Privacy
@@ -236,4 +260,5 @@ Streaming or voice, using existing goals/check-ins as context inside this conver
 - **D8:** daily limit 40 AI calls and 14 turns per conversation: right, or different?
 - **D9:** Is the 5-year vision stored as one short text on the goal (proposed) acceptable, since the current planning tables have no 5-year level?
 - **D10:** Roadmap items saved as active once the person confirms (proposed), with daily actions kept as text on the weekly item and only the first step offered as a task?
-- **D11:** Consent wording in section 9 and the 30-day draft retention.
+- **D11:** Consent wording in section 9 (the 30-day draft retention is approved).
+- **D12:** `goals.category` is required. With "Not sure yet" the area stays unset through the conversation and the person confirms a suggestion on the review screen (proposed, smallest change). The alternative, making `category` nullable, touches every goal screen, filter and type; choose it only if you want goals without an area.

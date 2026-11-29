@@ -139,7 +139,7 @@ Unique `(user_id, task_date, position)`; partial indexes on `goal_id` and `plan_
 
 **Policies.** `select` and `insert` on ownership. `update` and `delete` on ownership **and** `status = 'pending'`, so finished tasks are history.
 
-**Not in B1.** Nothing changes `status` yet, so every task stays `pending`: completion is a server function that arrives together with XP (B2). There is no `xp_awarded`, `habit_id`, SMART columns on `goals`, or `discovery_answers`; those belong to later steps in the plan.
+**Not in B1.** Nothing changes `status` yet, so every task stays `pending`: completion is a server function that arrives together with XP (B2). There is no `xp_awarded`, `habit_id`, SMART columns on `goals`, or `discovery_answers` (now planned as `goal_drafts`); those belong to later steps in the plan.
 
 ### XP and rewards (B2: local database only)
 
@@ -269,7 +269,7 @@ The app never talks to Gemini and never holds its key. It calls the `coach-chat`
 
 **Limits.** 40 requests a day and 6 a minute per person, enforced in the database so concurrent requests cannot exceed them. Errors reach the app as stable codes only (`invalid_input`, `unauthenticated`, `rate_limited`, `quota_exceeded`, `unavailable`).
 
-**Deviation from the plan.** One function, `coach-chat`, replaces the planned `coach-chat` plus `coach-plan-suggest`: it answers and proposes steps in one structured reply. The guided `coach-discovery` flow and `discovery_answers` are **not implemented**.
+**Deviation from the plan.** One function, `coach-chat`, replaces the planned `coach-chat` plus `coach-plan-suggest`: it answers and proposes steps in one structured reply. The guided `coach-discovery` flow and `discovery_answers` are **not implemented** and are superseded by the planned `goal-conversation` function and `goal_drafts` table (one open draft per person, RLS, 30-day expiry, cascades on account deletion, included in the export), described in [GUIDED_GOAL_CONVERSATION_PLAN.md](GUIDED_GOAL_CONVERSATION_PLAN.md).
 
 **Privileges.** `authenticated`: `select` on all five tables, `delete` on conversations and settings, `insert` and `update` of the sharing and tone columns on settings, `execute` on the accept and dismiss functions. `service_role` (the function): `execute` on the limiter and on the text-check helper `private.is_clean_text`. `anon`: nothing.
 
