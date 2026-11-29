@@ -79,7 +79,7 @@ export function MoodStage({ mood, round }: MoodStageProps) {
 
       <View style={styles.content}>
         <View style={styles.pebbleRow} aria-hidden>
-          <BreathingBox active={Boolean(mood?.breathingHint)} key={mood?.key ?? 'none'}>
+          <BreathingBox active={Boolean(mood?.breathingHint)} key={`pebble-${mood?.key ?? 'none'}`}>
             <Pebble
               size={PEBBLE_SIZE}
               mood={mood?.pebble ?? 'idle'}
@@ -87,7 +87,7 @@ export function MoodStage({ mood, round }: MoodStageProps) {
               smile={mood !== null && mood.valence >= 4}
             />
           </BreathingBox>
-          {mood && <EmojiBubble key={mood.key} mood={mood} />}
+          {mood && <EmojiBubble key={`bubble-${mood.key}`} mood={mood} />}
         </View>
 
         <View

@@ -248,7 +248,7 @@ describe('motion personality', () => {
     expect(screen.getByTestId('mood-burst', hidden)).toBeOnTheScreen();
   });
 
-  test('reduced motion: no burst and no breathing, but the cue text is still there', async () => {
+  test('reduced motion: no burst, and the cue text is still there', async () => {
     mockReduceMotion = true;
     await renderWithProviders(<Harness />);
     await fireEvent.press(radio('Calm'));
