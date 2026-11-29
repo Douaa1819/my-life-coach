@@ -194,15 +194,16 @@ See [`DEVELOPMENT_SETUP.md`](DEVELOPMENT_SETUP.md).
 
 ## 13. Testing strategy
 
-| Layer                    | Tool                             | Count (latest run)   | What it proves                                                                    |
-| ------------------------ | -------------------------------- | -------------------- | --------------------------------------------------------------------------------- |
-| Unit and component       | Jest + RNTL                      | 602 tests, 61 suites | Logic, screens, hooks with mocked data layer, accessibility roles, reduced motion |
-| Database                 | pgTAP (`npm run db:test`)        | 560 tests, 10 files  | Constraints, triggers, RLS, privileges, XP, streaks, review bands, limits         |
-| RLS through the API      | `npm run test:rls`               | 36 checks            | Two real users cannot read or change each other's data                            |
-| Auth flow                | `npm run test:auth`              | 19 checks            | Sign-up, verification, reset, link handling                                       |
-| Coach function           | `npm run test:coach`             | 23 checks            | Auth, validation, privacy defaults, crisis path, rate limit (mock model)          |
-| Browser (manual scripts) | Chrome DevTools Protocol harness | not in the repo      | End-to-end flows at 390 px and 1280 px, used during development                   |
-| Static                   | `tsc`, ESLint, Prettier          | clean                | Types, lint, formatting                                                           |
+| Layer                    | Tool                             | Count (latest run)   | What it proves                                                                                              |
+| ------------------------ | -------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Unit and component       | Jest + RNTL                      | 602 tests, 61 suites | Logic, screens, hooks with mocked data layer, accessibility roles, reduced motion                           |
+| Database                 | pgTAP (`npm run db:test`)        | 560 tests, 10 files  | Constraints, triggers, RLS, privileges, XP, streaks, review bands, limits                                   |
+| RLS through the API      | `npm run test:rls`               | 36 checks            | Two real users cannot read or change each other's data                                                      |
+| Auth flow                | `npm run test:auth`              | 19 checks            | Sign-up, verification, reset, link handling                                                                 |
+| Coach function           | `npm run test:coach`             | 23 checks            | Auth, validation, privacy defaults, crisis path, rate limit (mock model)                                    |
+| Account functions        | `npm run test:account`           | 24 checks            | Export contains only the caller's rows, rate limit, confirmation and recent sign-in rules, deletion cascade |
+| Browser (manual scripts) | Chrome DevTools Protocol harness | not in the repo      | End-to-end flows at 390 px and 1280 px, used during development                                             |
+| Static                   | `tsc`, ESLint, Prettier          | clean                | Types, lint, formatting                                                                                     |
 
 **What the tests do not cover:** real devices, native audio/haptics/notifications (mocked in Jest), the real Gemini API, a hosted Supabase project, screen readers on devices, performance profiling. The browser harness scripts used during development are not part of the repository.
 

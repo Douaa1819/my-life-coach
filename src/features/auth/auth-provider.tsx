@@ -19,6 +19,8 @@ import { type AuthState, authReducer, initialAuthState } from './auth-state';
 type AuthContextValue = {
   state: AuthState;
   signOut: () => Promise<void>;
+  /** Call after the server has deleted the account: ends the local session with a confirmation. */
+  completeAccountDeletion: () => Promise<void>;
   completeRecovery: () => void;
   dismissNotice: () => void;
 };
@@ -59,14 +61,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOutRequest();
   }, []);
 
+  const completeAccountDeletion = useCallback(async () => {
+    dispatch({ type: 'accountDeleted' });
+    await signOutRequest();
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       state,
       signOut,
+      completeAccountDeletion,
       completeRecovery: () => dispatch({ type: 'recoveryCompleted' }),
       dismissNotice: () => dispatch({ type: 'noticeDismissed' }),
     }),
-    [state, signOut],
+    [state, signOut, completeAccountDeletion],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

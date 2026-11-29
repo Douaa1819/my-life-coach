@@ -1,4 +1,10 @@
-import { decideAdjustment, getCheckin, getWeeklyReview, saveCheckin } from '../checkins.api';
+import {
+  decideAdjustment,
+  getCheckin,
+  getWeeklyReview,
+  listCheckins,
+  saveCheckin,
+} from '../checkins.api';
 import { checkinWriteSchema } from '../checkin.schema';
 
 const mockFrom = jest.fn();
@@ -157,6 +163,25 @@ describe('checkins.api', () => {
       note: '  Slow morning ',
     });
     expect(parsed.note).toBe('Slow morning');
+  });
+
+  test('listCheckins asks for an inclusive date range, oldest first, and maps the rows', async () => {
+    const query = {
+      select: jest.fn().mockReturnThis(),
+      gte: jest.fn().mockReturnThis(),
+      lte: jest.fn().mockReturnThis(),
+      order: jest.fn().mockResolvedValue({
+        data: [checkinRow({ mood: 4, mood_emotion: 'happy' })],
+        error: null,
+      }),
+    };
+    mockFrom.mockReturnValue(query);
+    await expect(listCheckins('2026-11-22', '2026-11-28')).resolves.toEqual([
+      expect.objectContaining({ emotion: 'happy', mood: 4 }),
+    ]);
+    expect(query.gte).toHaveBeenCalledWith('local_date', '2026-11-22');
+    expect(query.lte).toHaveBeenCalledWith('local_date', '2026-11-28');
+    expect(query.order).toHaveBeenCalledWith('local_date', { ascending: true });
   });
 
   test('getWeeklyReview maps the review and its suggestion', async () => {

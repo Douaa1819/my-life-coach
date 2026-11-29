@@ -53,6 +53,18 @@ describe('authReducer', () => {
     expect(state).toMatchObject({ status: 'signedOut', notice: null, signOutRequested: false });
   });
 
+  test('a deleted account ends with its own calm notice, never "session expired"', () => {
+    let state = authReducer(signedIn('user-a'), { type: 'accountDeleted' });
+    expect(state.notice).toBe('accountDeleted');
+    state = authReducer(state, { type: 'authEvent', event: 'SIGNED_OUT', session: null });
+    expect(state).toMatchObject({
+      status: 'signedOut',
+      notice: 'accountDeleted',
+      signOutRequested: false,
+    });
+    expect(state.endedSession).toEqual({ userId: 'user-a', reason: 'signOutRequested' });
+  });
+
   test('losing the session without asking reports it as expired', () => {
     const state = authReducer(signedIn(), {
       type: 'authEvent',

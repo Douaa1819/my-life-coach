@@ -43,6 +43,12 @@ export function SignInScreen() {
       {state.notice === 'sessionExpired' && !errorKind && (
         <InlineMessage tone="info" message={getAuthErrorMessage('sessionExpired')} />
       )}
+      {state.notice === 'accountDeleted' && (
+        <InlineMessage
+          tone="success"
+          message="Your account and data have been deleted. Take care of yourself."
+        />
+      )}
       {errorKind && <InlineMessage tone="danger" message={getAuthErrorMessage(errorKind)} />}
       {errorKind === 'emailNotConfirmed' &&
         (resendMutation.isSuccess ? (

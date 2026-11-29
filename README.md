@@ -69,6 +69,7 @@ Full instructions, including Android, iOS, the AI coach checks and troubleshooti
 | `npm run test:rls`       | Two-user RLS check through the REST API (local stack only)               |
 | `npm run test:auth`      | End-to-end auth flow with email links (local stack only)                 |
 | `npm run test:coach`     | AI Coach function checks with a mock model (local stack, see setup docs) |
+| `npm run test:account`   | Account export and deletion checks (local stack, `functions serve`)      |
 
 ## Architecture in brief
 

@@ -2,7 +2,7 @@ import { type AuthChangeEvent, type Session } from '@supabase/supabase-js';
 
 export type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
-export type AuthNotice = 'sessionExpired' | null;
+export type AuthNotice = 'sessionExpired' | 'accountDeleted' | null;
 
 /**
  * Definitive ends only. supabase-js keeps the session through network errors,
@@ -29,6 +29,7 @@ export type AuthState = {
 export type AuthAction =
   | { type: 'authEvent'; event: AuthChangeEvent; session: Session | null }
   | { type: 'signOutRequested' }
+  | { type: 'accountDeleted' }
   | { type: 'recoveryCompleted' }
   | { type: 'noticeDismissed' };
 
@@ -83,6 +84,9 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
     }
     case 'signOutRequested':
       return { ...state, signOutRequested: true };
+    case 'accountDeleted':
+      // A deliberate end: no "session expired" message, a calm confirmation instead.
+      return { ...state, signOutRequested: true, notice: 'accountDeleted' };
     case 'recoveryCompleted':
       return state.isRecovery ? { ...state, isRecovery: false } : state;
     case 'noticeDismissed':

@@ -81,7 +81,8 @@ Jest grew to 602 tests in 61 suites; 10 pgTAP files with 560 assertions; the RLS
 - **Native sound, haptics and reminders** are verified only through mocks.
 - **The AI Coach has only been tested against a stand-in model.** The real Gemini API has not been called and the function is not deployed.
 - **Nothing is deployed:** no hosted database, no migrations, no secrets, no builds, no store listing.
-- **Not built:** account deletion and data export (B8), the planning-ladder screens over `plan_items`, the guided discovery conversation and SMART fields, server push notifications, a habit detail view, an XP history screen.
+- **Built locally, not deployed:** account deletion and data export (B8): `delete-account` and `export-my-data` Edge Functions, a "Your data" screen, pgTAP and end-to-end tests.
+- **Not built:** the planning-ladder screens over `plan_items`, the guided discovery conversation and SMART fields, server push notifications, a habit detail view, an XP history screen.
 - Accepted weekly-review suggestions are stored but nothing consumes them yet.
 - The coach function builds "today" in UTC, which can be a day off for people far from UTC.
 - Pre-existing items on `master` left untouched: a stray `.jfif` image in the repo root and tracked `.idea/` files.

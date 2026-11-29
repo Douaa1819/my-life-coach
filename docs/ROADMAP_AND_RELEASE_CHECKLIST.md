@@ -110,11 +110,11 @@ Legend for **Your approval?**: _Yes_ = I will not do it without your explicit ap
 
 ### 8. Account deletion and data export (B8)
 
-| Item               | What needs to be done                                                   | Why it matters                                                   | Depends on                   | How we verify                                         | Your approval? |
-| ------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------- | -------------- |
-| Delete my account  | Edge Function with the admin API, confirmation screen in Profile, tests | Required by app stores and privacy law; cascades remove all data | Edge Function pattern (done) | Two-user test that every row disappears; browser flow | No (local)     |
-| Export my data     | Function returning all the person's rows as JSON, Profile screen        | Privacy law (access and portability)                             | None                         | Export compared with the database                     | No (local)     |
-| Deletion on hosted | Deploy and smoke-test                                                   | Same as above, in production                                     | Hosted rollout               | Delete a test account in production                   | Yes (hosted)   |
+| Item               | What needs to be done                                                                        | Why it matters                                                   | Depends on                   | How we verify                                              | Your approval?  |
+| ------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------- | --------------- |
+| Delete my account  | **Built locally**: Edge Function with the admin API, confirmation screen in Profile, tests   | Required by app stores and privacy law; cascades remove all data | Edge Function pattern (done) | pgTAP cascade proof, end-to-end script, Jest; browser flow | Local part done |
+| Export my data     | **Built locally**: function returning all the person's rows as JSON, share sheet or download | Privacy law (access and portability)                             | None                         | End-to-end script, Jest                                    | Local part done |
+| Deletion on hosted | Deploy and smoke-test                                                                        | Same as above, in production                                     | Hosted rollout               | Delete a test account in production                        | Yes (hosted)    |
 
 ### 9. Performance and accessibility
 

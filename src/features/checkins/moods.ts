@@ -19,6 +19,9 @@ export type MoodKey = (typeof moodKeys)[number];
 
 export type ParticleKind = 'hearts' | 'sparkles' | 'bubbles' | 'glow';
 
+/** How the chosen emoji moves while it rests in its bubble. Each mood has its own character. */
+export type IdleMotion = 'heartbeat' | 'bounce' | 'sway' | 'breathe' | 'float' | 'droop' | 'settle';
+
 type Pair = readonly [string, string];
 
 export type MoodDefinition = {
@@ -29,6 +32,9 @@ export type MoodDefinition = {
   /** Pebble listens and encourages; it never copies a low mood into a frown. */
   pebble: PebbleMood;
   particles: ParticleKind;
+  idle: IdleMotion;
+  /** A short, optional cue shown under the message; Pebble breathes slowly with it. */
+  breathingHint?: string;
   /** Soft two-colour backdrop for the stage, light and dark. */
   gradient: { light: Pair; dark: Pair };
   /** Ring, glow and particle colour. */
@@ -45,6 +51,7 @@ export const moods: readonly MoodDefinition[] = [
     valence: 5,
     pebble: 'proud',
     particles: 'hearts',
+    idle: 'heartbeat',
     gradient: { light: ['#FFE6EE', '#F3DBFF'], dark: ['#3F2440', '#2D2754'] },
     accent: { light: '#E66AA0', dark: '#F29BC2' },
     messages: [
@@ -60,6 +67,7 @@ export const moods: readonly MoodDefinition[] = [
     valence: 5,
     pebble: 'celebrate',
     particles: 'sparkles',
+    idle: 'bounce',
     gradient: { light: ['#FFE0EC', '#FFD3F0'], dark: ['#47213B', '#35224F'] },
     accent: { light: '#E0488A', dark: '#FF8BBF' },
     messages: [
@@ -75,6 +83,7 @@ export const moods: readonly MoodDefinition[] = [
     valence: 4,
     pebble: 'encourage',
     particles: 'sparkles',
+    idle: 'sway',
     gradient: { light: ['#FFF3CC', '#FFE2B0'], dark: ['#403317', '#3B2A3E'] },
     accent: { light: '#E0A21F', dark: '#F5CB6B' },
     messages: [
@@ -90,6 +99,8 @@ export const moods: readonly MoodDefinition[] = [
     valence: 4,
     pebble: 'rest',
     particles: 'bubbles',
+    idle: 'breathe',
+    breathingHint: 'Breathe in as Pebble grows, out as it settles.',
     gradient: { light: ['#DDF3F0', '#D3E6FF'], dark: ['#15363A', '#1F2B4F'] },
     accent: { light: '#3FA39A', dark: '#7FD6CC' },
     messages: [
@@ -105,6 +116,7 @@ export const moods: readonly MoodDefinition[] = [
     valence: 3,
     pebble: 'idle',
     particles: 'glow',
+    idle: 'float',
     gradient: { light: ['#EFEAF9', '#E3DFF1'], dark: ['#2A2640', '#232036'] },
     accent: { light: '#8C84B5', dark: '#B5AEDB' },
     messages: [
@@ -120,6 +132,7 @@ export const moods: readonly MoodDefinition[] = [
     valence: 2,
     pebble: 'encourage',
     particles: 'glow',
+    idle: 'droop',
     gradient: { light: ['#E2E7FB', '#D8DCF4'], dark: ['#242A4A', '#262142'] },
     accent: { light: '#6F7BC4', dark: '#9CA7EB' },
     messages: [
@@ -135,6 +148,8 @@ export const moods: readonly MoodDefinition[] = [
     valence: 1,
     pebble: 'sleepy',
     particles: 'bubbles',
+    idle: 'breathe',
+    breathingHint: 'One slow breath with Pebble: in as it grows, out as it settles.',
     gradient: { light: ['#ECE2F8', '#DDD3F1'], dark: ['#2E2348', '#241F3D'] },
     accent: { light: '#8E6BC9', dark: '#B79BEB' },
     messages: [
@@ -150,6 +165,7 @@ export const moods: readonly MoodDefinition[] = [
     valence: 2,
     pebble: 'thinking',
     particles: 'glow',
+    idle: 'settle',
     gradient: { light: ['#FFE6DC', '#FFD3C9'], dark: ['#47271F', '#3A2434'] },
     accent: { light: '#E0674A', dark: '#FF9A82' },
     messages: [

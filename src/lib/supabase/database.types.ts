@@ -3,6 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      account_export_requests: {
+        Row: {
+          id: string;
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       coach_conversations: {
         Row: {
           created_at: string;
@@ -822,6 +841,7 @@ export type Database = {
         };
       };
       dismiss_coach_suggestion: { Args: { p_suggestion_id: string }; Returns: undefined };
+      export_try_consume: { Args: { p_user: string; p_window?: string }; Returns: boolean };
       get_weekly_review: { Args: Record<PropertyKey, never>; Returns: Json };
       habit_streak: { Args: { p_habit_id: string }; Returns: Json };
       log_checkin: {
