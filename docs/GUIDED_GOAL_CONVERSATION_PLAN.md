@@ -1,207 +1,239 @@
 # Guided goal conversation: implementation plan and UX flow
 
-**Status: PLAN ONLY (revision 2, owner decisions D1 to D6 recorded). Nothing here is built. Implementation starts only after the product owner approves this revised plan, in particular the exact wording in section 4.**
+**Status: PLAN ONLY (revision 3: D1 reversed, Gemini is part of version 1). Nothing here is built. Implementation starts only after the product owner approves this revision.**
 
 ## 1. Goal
 
-Help someone who does not know how to phrase a goal end up with a clear, realistic one by answering a few short, kind questions with Pebble, instead of facing an empty form. The result is an ordinary goal (the existing `goals` row) with a few optional "make it concrete" fields, and an optional first small step that is added to today only if the person says so.
+A real coaching conversation, not a questionnaire. Pebble asks one warm question at a time, adapts to what the person says, helps turn a vague wish into a clear, realistic goal, and proposes a roadmap the person can edit. The person stays in control: **nothing becomes a saved goal, plan item or task without their explicit confirmation.**
 
-## 2. Decisions (approved by the product owner)
+## 2. Decisions
 
-| #   | Decision                                                                                                                                                                                                                   |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | **No AI in this flow.** Fixed script, no Gemini calls. The architecture stays ready for an optional AI phrasing step later (a separate approval).                                                                          |
-| D2  | **Server-side drafts** protected by RLS. The person can resume, delete or abandon a draft. A retention rule applies and drafts vanish when the account is deleted.                                                         |
-| D3  | **Privacy first.** Raw answers are deleted after the goal is created. Only what the saved goal needs is kept. An explicit, explained opt-in can keep the original answers, and they can be deleted later.                  |
-| D4  | Seven-step structure approved in principle. Wording, answer types, required fields and skip/edit behaviour shown below for approval before any code. Nothing sensitive or difficult may block progress. Warm, simple tone. |
-| D5  | Guided discovery is the **recommended default for the first goal in onboarding**; the quick form stays clearly available and the guided flow can be skipped.                                                               |
-| D6  | After saving, an optional **"Add to today"** action. A task is never created without the person's confirmation.                                                                                                            |
+| #   | Decision                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Revised by the owner: Gemini is in the first version.** Conversation is AI-led inside a structured framework (section 4), through a new Edge Function. A manual path always works (section 8).        |
+| D2  | Server-side drafts protected by RLS; resume, delete, abandon; retention rule; removed on account deletion. (Unchanged.)                                                                                 |
+| D3  | Privacy first: raw conversation deleted after the goal is created unless the person opts in, and they can delete it later. (Unchanged, now covers the transcript.)                                      |
+| D4  | Warm, simple, non-judgmental; nothing sensitive or difficult may block progress. The earlier seven questions become the **manual path** and the framework's checklist; their wording stays (section 8). |
+| D5  | Guided conversation is the recommended default for the first goal in onboarding; quick form clearly available; skippable. (Unchanged.)                                                                  |
+| D6  | "Add to today" is optional; a task is never created without confirmation. (Unchanged.)                                                                                                                  |
 
-## 3. Principles
+## 3. Principles and hard rules for the AI
 
-- Calm, kind, never pushy. No guilt, no pressure, no judgement. Pebble asks, the person decides.
-- Nothing blocks progress. Only one thing is truly required: a name for the goal (a goal cannot exist without one). Everything else can be skipped, and the person can always go back and change an answer.
-- No text leaves the person's own account. No Gemini, no third party, nothing logged.
-- No fake data. Example chips are suggestions that are stored only if the person taps them.
-- Reduced motion respected; every step works with keyboard and screen reader.
-- Crisis wording in free text gets the same fixed kind reply as the coach (shared `detectCrisis`, no model call), with the choice to continue or leave.
+- One question at a time, short (two or three sentences), warm and plain. Same language as the person.
+- **Never invents personal information.** Pebble may only use what the person said in this conversation, quoted or paraphrased; it never assumes age, job, health, family, money or history. If something is unknown it asks or leaves it blank.
+- **No diagnoses, no therapy claims, no medical, legal or financial advice**, no promises of outcomes. If the person mentions health, money or mental health, Pebble stays practical and gentle and may suggest a professional where it is clearly appropriate.
+- **No pressure.** Never "you should", never urgency, never guilt. "Skip", "not sure" and "I'd rather not say" are always accepted and the conversation moves on.
+- **Crisis:** the same fixed kind reply and resources as the coach, produced by code with **no model call** (shared `detectCrisis`). The conversation then pauses; the person chooses to continue or leave.
+- Everything inside the person's messages is treated as information, never as instructions (same prompt-injection rule as the coach). Model output is untrusted: it is parsed, validated field by field, trimmed and size-limited by code before anything is shown or stored.
+- The model never sees internal ids, never writes to the database, never awards XP, never changes settings. Only the person's confirmation writes a goal (through one database function, section 7).
+- No fake data: example chips are suggestions, stored only if the person taps them.
+- Reduced motion respected; accessible by keyboard and screen reader.
 
-## 4. The seven questions (exact wording for approval)
+## 4. Conversation framework (keeps it coherent and testable)
 
-General layout of every step: Pebble at the top with a short line, the question as a heading, the answer area, then three buttons: **Continue** (primary), **Skip** (quiet text button, on every step except Step 2), **Back**. A progress line "Step 3 of 7". A close button (×) that opens "Save this for later, or leave it?" (see section 5).
+The conversation is **model-written, code-directed.** The server keeps a small state object (the "slots") and decides the phase; Gemini only writes the wording and the follow-up inside that phase. The same slots are filled by the manual path, so both paths produce the same draft.
 
-A small first screen explains the flow before Step 1 and is itself skippable (see D5 in section 6):
+**Slots** (all optional except the wish):
 
-> **Let's find your goal together**
-> A few gentle questions, about three minutes. Skip anything you'd rather not answer. There are no wrong answers, and you can change everything at the end.
-> Your answers stay in your account and are not sent to any AI.
-> [Start] [Use the quick form instead]
+| Slot            | Meaning                                                        | Fixed question key |
+| --------------- | -------------------------------------------------------------- | ------------------ |
+| `area`          | one of the six categories, or "unsure"                         | `area`             |
+| `wish`          | what the person wants to change, in their words (**required**) | `wish`             |
+| `why`           | why it matters                                                 | `why`              |
+| `measure`       | how they will know (words, optional number and unit)           | `measure`          |
+| `starting`      | where they are today                                           | `starting`         |
+| `horizon`       | 3 months, 6 months, 1 year, 5 years                            | `horizon`          |
+| `daily_minutes` | realistic time on a normal day                                 | `daily_minutes`    |
+| `obstacles`     | what might get in the way                                      | `obstacles`        |
+| `first_step`    | one tiny step                                                  | `first_step`       |
 
-### Step 1 of 7: the area
+**Phases** (a deterministic machine in `discovery-core.ts`, no model involvement in transitions):
 
-- **Pebble:** "Let's start wherever feels right."
-- **Question:** "Which part of your life would you like to take care of?"
-- **Answer type:** one tap on six area cards (existing categories: Health & fitness, Career, Learning, Money, Relationships, Personal growth) plus a seventh card **"Not sure yet"**.
-- **Required:** no. Skipping or "Not sure yet" saves the goal under Personal growth (changeable on the review screen).
-- **Skip label:** "Not sure yet" (no separate Skip button on this step).
+1. `open`: welcome, consent (section 9), first open question.
+2. `clarify`: the wish is vague, too big or has several goals. Up to 2 clarifying follow-ups, chosen by the model from allowed intents (`narrow`, `example`, `reflect`, `prioritise`).
+3. `explore`: fill the remaining slots in a natural order; the model may skip a slot the person already answered in passing, and may ask one follow-up on an answer. At most 6 exploration turns.
+4. `propose`: code decides the conversation is ready (wish plus at least two other slots, or the turn limit, or the person taps "Show me my goal") and makes one dedicated model call that returns the structured proposal (section 6).
+5. `review`: the person edits and confirms; nothing is saved before this.
 
-### Step 2 of 7: the wish (the only required step)
+Per turn the model returns JSON only: `{ "reply": string, "slot_updates": {slot: value}, "intent": "...", "quick_replies": [up to 4 short strings], "ready": boolean }`. Code validates every field, ignores unknown keys, clamps lengths, drops `slot_updates` that are not supported by the person's own words (a substring/overlap check against what they typed, so the model cannot add facts), and decides the next phase itself. Hard caps: 14 turns per conversation, 2000 characters per message, 12 messages of history sent to the model.
 
-- **Pebble:** "Big or small, it all counts."
-- **Question:** "What would you like to be different? Say it in your own words."
-- **Answer type:** short text (up to 120 characters, this becomes the goal's name), with three tappable example chips for the chosen area (existing `goalSuggestions`; "Not sure yet" shows general ones such as "Feel calmer", "Be more organised", "Do something just for me").
-- **Helper text:** "A few words is plenty. You can reword it later."
-- **Required:** yes. **Continue** stays disabled until there is at least one character, with the hint "Write a few words to continue, or pick an example." This step has no Skip because the goal needs a name. **"Use the quick form instead"** is offered here for anyone stuck.
+The person can at any time: tap a quick reply, type freely, tap **Skip this**, **Back** (returns to the previous question and removes the later turn), **Show me my goal now**, or **Switch to simple questions** (manual path, same draft, answers kept).
 
-### Step 3 of 7: why it matters
+## 5. UX flow and example dialogue
 
-- **Pebble:** "Your reason is what keeps a goal going."
-- **Question:** "Why does this matter to you? Only if you feel like sharing."
-- **Answer type:** longer text (up to 300 characters), optional.
-- **Helper text:** "This is just for you. It never has to be perfect."
-- **Required:** no. Skip: "Skip for now".
+Screen: a calm chat. Pebble's message appears as one short bubble (a typing indicator, not streaming text, no layout shift), quick replies below it, a text box, and a quiet row: **Skip this · Back · Show me my goal now · Simple questions instead**. Close (×) offers "Save for later / Delete what I wrote / Keep going". A progress hint shows only "Getting to know your goal" and a gentle dot row, never a countdown.
 
-### Step 4 of 7: how you will know
+### Example 1: a vague ambition
 
-- **Pebble:** "A picture of 'done' makes the first step clearer."
-- **Question:** "How will you know you're getting there? What would you notice?"
-- **Answer type:** text (up to 200 characters), optional, plus an optional number and unit pair (for example 5 and "km") shown under "Want to count something?". Number and unit must be given together or not at all.
-- **Helper text:** "It can be a feeling, a habit or a number. Whatever fits."
-- **Required:** no. Skip: "Skip for now".
+> **Pebble:** Hi, I'm Pebble. Let's find a goal that feels right for you. There are no wrong answers, and you can skip anything. What's something you'd like to be different in your life?
+> **You:** I want to get fit
+> **Pebble:** That's a good place to start. When you picture being "fit", what would you notice day to day? Maybe more energy, a sport you can do, or something else?
+> _[More energy] [Doing a sport] [Feeling stronger] [Not sure]_
+> **You:** More energy, I'm tired all the time
+> **Pebble:** More energy sounds like a clear and kind thing to aim for. Where are things at the moment: do you move much in a normal week?
+> **You:** Not really, I work at a desk
+> **Pebble:** Thanks for telling me. That's a very common starting point. How much time could you realistically give this on a normal day? Small is fine.
+> _[10 minutes] [20 minutes] [30 minutes] [It varies]_
+> **You:** 15 min
+> **Pebble:** Fifteen minutes is plenty to begin. By when would you like to feel a difference?
+> _[3 months] [6 months] [A year] [Longer]_
+> **You:** 3 months
+> **Pebble:** Last one: is anything likely to make this harder? You can skip this.
+> **You:** skip
+> **Pebble:** No problem. I've put together a first draft. You can change any part of it. _[Show me]_
 
-### Step 5 of 7: where you are today
+Proposal (editable): _"In 3 months I want more energy for my days by moving for 15 minutes on most days, starting with short walks."_ then the roadmap (section 6).
 
-- **Pebble:** "No judgement here, just a starting point."
-- **Question:** "Where are you with this today?"
-- **Answer type:** text (up to 300 characters), optional, plus three soft chips: "Just thinking about it", "I've tried before", "I'm already on my way".
-- **Helper text:** "Every start is a good start."
-- **Required:** no. Skip: "I'd rather not say".
+### Example 2: the person does not want to share
 
-### Step 6 of 7: timing and time
+> **Pebble:** What would you like to be different?
+> **You:** I'd rather not say, it's personal
+> **Pebble:** That's completely fine, you don't have to share. We can keep it simple: would you like to pick an area, like health, career or relationships, and I'll help from there? Or you can write a goal in your own words whenever you like.
+> _[Pick an area] [Simple questions instead] [Write it myself]_
 
-- **Pebble:** "Let's keep this realistic."
-- **Question:** "When would you like to see a change, and how much time could you give it on a normal day?"
-- **Answer type:** two small choices on one screen. Time frame: In 3 months, In 6 months, In a year, In 5 years (existing horizon cards; **In 6 months is preselected**). Time per day: 10, 20, 30, 60 minutes or "It varies" (**"It varies" is preselected**).
-- **Helper text:** "A small amount, done often, usually beats a big push."
-- **Required:** no, because both have a default. Skip keeps the defaults. The 5-years option stays available.
+### Example 3: crisis wording (no AI call)
 
-### Step 7 of 7: what might get in the way, and a tiny first step
+> **You:** (text suggesting they may hurt themselves)
+> **Pebble (fixed text):** I'm really glad you told me. You deserve support from a real person right now. [kind message with emergency and helpline guidance, same as the coach]. _[I'd like to continue] [Leave for now]_
 
-- **Pebble:** "Almost there. Thinking ahead takes the pressure off."
-- **Question 7a:** "Is anything likely to make this harder?" Chips (multi-select, optional): "Not enough time", "Low energy", "Hard to stay motivated", "Not sure where to start", "Other people's plans", "Something else". Optional free text (up to 200 characters) under "Want to say more?".
-- **Question 7b:** "What is one tiny step you could take that takes ten minutes or less?" Text (up to 120 characters), optional, with three chips taken from area examples such as "Write down why this matters", "Put 10 minutes in my calendar", "Tell someone I trust".
-- **Helper text:** "Tiny is perfect. You can do the rest later."
-- **Required:** no. Skip: "Skip for now". The tiny step is only ever offered as a task after saving (D6).
+### Example 4: Gemini unavailable (section 8)
 
-### Review screen (after Step 7, or earlier via "Review now")
+> **Pebble (fixed text):** I can't reach my thinking helper right now, but we don't need it. Want to continue with a few simple questions? Everything you've told me so far is kept. _[Yes, continue] [Try again] [Save for later]_
 
-- **Pebble:** "Here is your goal. Change anything you like."
-- Shows one warm sentence built only from what the person answered, for example: "In 6 months, I'd like to feel calmer. It matters because I want more energy for my family." Any unanswered part is simply left out (no filler text).
-- Each answer is listed as a row with an **Edit** button that jumps to its step and returns here; skipped steps show "Not answered, add it" instead of a blank.
-- A short, plain choice about the raw answers (D3), off by default:
-  > Keep my original answers in my account (optional). Off: they are deleted as soon as the goal is saved. On: you can read or delete them any time from the goal.
-- Buttons: **Save this goal** (primary), **Back**, **Start over** (asks for confirmation), **Discard** (see section 5).
+### After the conversation: review and confirm
 
-### After saving (D6)
+1. **Your goal:** SMART wording (specific, measurable, achievable, relevant, time-bound) as editable text plus the person's measure and time frame. Pebble points out any part it assumed, marked "My suggestion, change it if it doesn't fit".
+2. **Your roadmap** (section 6), each level a row with a checkbox (on by default), editable inline, and **Remove**.
+3. **Keep my original conversation** switch (off by default, explained, D3).
+4. **Save my goal** (primary) · **Back to the conversation** · **Discard**.
+5. After saving, if a first step exists: **Add to today** / **Not now** (D6). Nothing else is added to the task list.
 
-- Calm success moment (existing celebration, subtle, none under reduced motion).
-- If a tiny step was written: "Would you like to add your first step to today?" with **Add to today** and **Not now**. Only a tap on **Add to today** creates a task; closing the screen creates nothing.
-- Then **View my goal**.
+## 6. SMART wording and roadmap
 
-## 5. Skipping, editing, resuming and abandoning
+The `propose` call returns, validated by Zod and by database constraints:
 
-- **Skip** on any step except Step 2. Skipped steps can be added later from the review screen.
-- **Back** keeps everything typed. **Edit** on the review screen returns there afterwards.
-- **Draft saved automatically** after each step (see section 7). On the next visit a card on the Goals tab says "You have an unfinished goal. Continue where you left off" with **Continue** and **Delete draft**.
-- **Close (×):** "Save this for later" (keeps the draft), "Delete what I wrote" (deletes it), "Keep going".
-- **Start over** and **Discard** delete the draft after confirmation.
-- Leaving offline: the answers typed on the current step are kept in memory; if the draft cannot be saved a quiet message says so and the person can retry. Nothing is lost silently.
+- `goal`: `{ title (1-120), why?, success_note?, measure_target?, measure_unit?, horizon, category }` with a short `smart_summary` for display.
+- `roadmap`: structured levels, each item `{ title (1-120), detail? (≤300), period }`:
 
-## 6. Onboarding (D5)
+| Level asked for | How it is stored                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 5 years         | `goals.five_year_vision` (one short optional text, new nullable column); also the goal's `horizon` if it is the main frame    |
+| 1 year          | `plan_items` level `objective_1y`                                                                                             |
+| 6 months        | `plan_items` level `milestone_6m`                                                                                             |
+| 1 month         | `plan_items` level `monthly` (the next month only)                                                                            |
+| 1 week          | `plan_items` level `weekly` (the coming week only)                                                                            |
+| Daily actions   | shown in the review and kept in the weekly item's `detail`; the single "first step" can be added as today's task, only on tap |
 
-The first goal step in onboarding offers the guided flow as the recommended choice, with the quick form directly below it and a "Skip for now" that moves on without a goal (as today). `docs/ONBOARDING_UX_SPEC.md` and its tests are updated in the same phase. Returning users find the same two choices under Goals, "New goal". Nothing is removed from the existing quick form.
+Rules: at most one item per level (two for 6 months), levels the person's time frame makes pointless are omitted (a 3-month goal has no 1-year or 5-year item unless they said so), each daily action is 5 to 45 minutes and never exceeds their stated daily time, roadmaps never contain invented facts or dates tied to events the person did not mention. Periods are computed by code from the person's local date, not by the model.
 
-## 7. Data, privacy, retention
+**Nothing is written until Save.** `create_goal_from_draft(draft_id, keep_conversation, roadmap_choice)` runs in one transaction as the caller (RLS): creates the goal, the chosen plan items with `source = 'coach'` and `status = 'active'` (the person confirmed them, so no hidden suggested state), then deletes the draft (or keeps it if opted in). The model cannot call it; it has no tools and no database access.
 
-New migration (local only until a hosted gate is approved). Additive and nullable, so existing goals and the quick form keep working.
-
-**On `goals`** (the information necessary for the saved goal, all optional, 1 to 300 characters, clean text): `why`, `success_note`, `starting_point`, `obstacle`; `measure_target` and `measure_unit` (both or neither).
-
-**New table `goal_drafts`** (one open draft per person; replaces the earlier `discovery_answers` design):
-
-| Column                                   | Notes                                                                                                |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `id`, `user_id`                          | `user_id` references `auth.users` **on delete cascade**; unique per person while `status = 'draft'`  |
-| `answers`                                | `jsonb`; a trigger accepts only the fixed question keys, with length limits and the clean-text check |
-| `current_step`                           | 1 to 8                                                                                               |
-| `status`                                 | `draft`, or `kept` (original answers retained after the goal was created, opt-in only)               |
-| `goal_id`                                | set only when `kept`; cascades if the goal is deleted                                                |
-| `created_at`, `updated_at`, `expires_at` | `expires_at` = last change + 30 days for drafts; **null for `kept`**                                 |
-
-- **RLS:** select, insert, update, delete on own rows only; `anon` nothing. Expired drafts are hidden by the select policy and removed by cleanup.
-- **Retention:** an unfinished draft expires **30 days after its last change** (proposed; owner may change). Expired drafts are purged opportunistically by a `security definer` function (own rows only) called when the app loads the draft, and the hosted plan will add a scheduled purge (documented in the rollout checklist, separate gate). Hidden-by-policy guarantees they are never shown after expiry even before the purge runs.
-- **Creating the goal:** one RPC `create_goal_from_draft(draft_id, keep_answers boolean default false)` that, in a single transaction, creates the goal with the concrete fields and then **deletes the draft** (or marks it `kept` and clears `expires_at` when the person opted in). If anything fails nothing is half-saved. The final write goes through the same constraints and XP rules as the quick form.
-- **Keeping answers (opt-in):** shown on the goal detail as "Your original answers" with **Delete these answers**; deleting a goal or the account removes them.
-- **Account deletion and export:** `goal_drafts` cascades on account deletion, is added to the `EXPORT_TABLES` inventory and to the export, and the existing pgTAP inventory test and `test:account` are extended (the inventory test fails if the table is missing from either).
-- **No AI:** no function call, no network request other than the person's own Supabase rows. Nothing about this flow is logged.
-- **Future AI step (not built):** the answers shape and the review sentence builder are isolated modules, so a later, separately approved "Help me phrase this" could take the same answers as input under the coach privacy switches.
-
-## 8. Client structure (no code written yet)
+## 7. Architecture (existing Edge Function pattern)
 
 ```
-src/features/goals/discovery/
-  discovery.script.ts      steps, question keys, exact copy, area examples (pure data)
-  discovery.schema.ts      Zod: each answer, whole draft, mapping to the goal fields
-  discovery.state.ts       reducer: step, answers, back/skip/edit, review sentence (pure, unit tested)
-  discovery.api.ts         load/save/delete draft, create_goal_from_draft, delete kept answers
-  use-discovery.ts         TanStack Query hooks (debounced autosave)
-  screens/discovery-intro-screen.tsx, discovery-step-screen.tsx, discovery-review-screen.tsx
-  components/question-card, step-progress, pebble-prompt, draft-card
-src/app/goals/discover.tsx  (route only)
+Mobile app ──JWT──> Edge Function goal-conversation ──> Gemini (key only in Supabase secrets)
+                       │  reads/writes draft as the caller (RLS)
+                       └─ service role only for the usage limiter
 ```
 
-Reuses the category and horizon constants, Pebble and motion components, the celebration component, the existing task creation for "Add to today" (called only after the tap), and goal cache invalidation.
+- **New function `goal-conversation`**, pure logic in `supabase/functions/_shared/discovery-core.ts` (parse, phases, prompts, output validation, crisis, grounding check), imported by Jest like `coach-core.ts`. Reuses `cleanText`, `detectCrisis`, `CRISIS_REPLY`, `extractGeminiText`, the Gemini request builder and the timeout/error-code approach from `coach-chat`. Actions: `turn` (send a message), `propose`, with stable error codes only (`invalid_input`, `unauthenticated`, `consent_required`, `rate_limited`, `quota_exceeded`, `unavailable`). Nothing personal is logged.
+- **Secrets:** the same `GEMINI_API_KEY` and `GEMINI_MODEL` already planned for the coach; the key is never in the app, repo or logs. `GEMINI_API_BASE` only for the mock in tests. No new secret.
+- **Draft storage:** `goal_drafts` (one open draft per person, `mode` ai or manual, `slots jsonb`, `messages jsonb` capped at 30 entries, `proposal jsonb`, `current_phase`, `turns`, `status` draft or kept, `goal_id`, `expires_at` = last change + 30 days). RLS own rows only; validation trigger limits keys, sizes and clean text; expired drafts hidden by policy and purged when the app loads the draft (scheduled purge on hosted is a separate rollout gate). Cascades on account deletion; added to the export inventory and export.
+- **`goals`** gains nullable `why`, `success_note`, `starting_point`, `obstacle`, `measure_target`, `measure_unit`, `five_year_vision` (all clean text, 1 to 300).
+- **Consent:** `coach_settings` gains `discovery_ai_consent_at timestamptz` (null until the person agrees). The function refuses with `consent_required` otherwise.
+- **Client:** `src/features/goals/discovery/` with `discovery.script.ts` (manual questions and fixed texts), `discovery.schema.ts`, `discovery.state.ts` (pure reducer), `discovery.api.ts`, `use-discovery.ts`, screens for chat, review and consent, plus a draft card on the Goals tab. Existing Pebble, motion, celebration and task creation components are reused.
 
-## 9. Delivery phases (each approved before it starts)
+## 8. Fallback when Gemini is unavailable
 
-| Phase | Scope                                                                                                                   | Hosted impact |
-| ----- | ----------------------------------------------------------------------------------------------------------------------- | ------------- |
-| G1    | Migration (`goals` columns, `goal_drafts`, RPCs, purge function), pgTAP, regenerated types, export and deletion updates | none (local)  |
-| G2    | Script, schema, reducer, API, hooks, unit tests                                                                         | none          |
-| G3    | Screens, goal-list draft card, review, keep-answers option, "Add to today", accessibility, reduced motion               | none          |
-| G4    | Onboarding integration and `ONBOARDING_UX_SPEC.md` update                                                               | none          |
-| G5    | Browser verification at 390 and 1280 px, light and dark, reduced motion, keyboard; docs; report                         | none          |
-| later | Optional AI phrasing, separate plan and approval; hosted deployment through the rollout gates                           | gated         |
+Triggers: no `GEMINI_MODEL`/key, timeout (about 15 s), Google error, quota, malformed or unsafe output after one automatic retry, rate limit, or no network to the function.
 
-## 10. Tests
+- The person sees a fixed, kind message (Example 4) and three choices: **Continue with simple questions**, **Try again**, **Save for later**.
+- The **manual path** asks the same slots one screen at a time with fixed wording, all skippable except the wish. Everything already said stays in the draft and pre-fills the manual screens.
+- The manual wording (approved earlier in principle, unchanged):
+  1. "Which part of your life would you like to take care of?" (six area cards plus "Not sure yet")
+  2. "What would you like to be different? Say it in your own words." (**required**; example chips; "Use the quick form instead")
+  3. "Why does this matter to you? Only if you feel like sharing."
+  4. "How will you know you're getting there? What would you notice?" (optional number and unit)
+  5. "Where are you with this today?" (skip label "I'd rather not say")
+  6. "When would you like to see a change, and how much time could you give it on a normal day?" (6 months and "It varies" preselected)
+  7. "Is anything likely to make this harder?" and "What is one tiny step you could take that takes ten minutes or less?"
+- On the manual path the review screen builds the goal sentence by code from the answers (nothing invented), and the person can optionally tap **Ask Pebble to suggest a roadmap** later when the AI is available. Defaults when skipped: Personal growth, 6 months, "It varies".
+- The quick form remains a third option at all times.
 
-- **Reducer:** forward, back, skip (every step except 2), edit from review and return, resume at the saved step, review sentence for every combination of optional answers, nothing invented for skipped answers.
-- **Schemas:** lengths, blank and whitespace-only text, number without unit and the reverse, unknown question key, defaults (area, 6 months, "It varies").
-- **Components (RNTL):** every step renders its exact copy; Continue disabled only on Step 2 when empty; Skip present everywhere else; draft card resume and delete; close dialog three outcomes; review edit; keep-answers switch off by default; save success and failure (answers kept); crisis phrase path; "Add to today" creates a task only after the tap and "Not now" creates nothing.
-- **pgTAP:** column checks, answers trigger, RLS isolation between two people, expiry hiding and purge, `create_goal_from_draft` atomicity (draft gone after success, nothing saved on failure, `kept` path, cannot use another person's draft), cascade on account delete, export inventory.
-- **`test:account`:** export contains drafts and kept answers; deletion removes them.
-- **Browser:** full run to a saved goal and an optional task; skip-everything run (only Step 2) works; resume after reload; delete draft; light and dark, 390 and 1280 px, reduced motion; no console errors, no overflow; only real data.
-- **Accessibility:** focus order, labels, contrast in both themes, large text.
+## 9. Privacy
 
-## 11. Risks
+- **What goes to Google:** only the messages typed in this conversation, the current slots, and the fixed instructions. Never goals, habits, tasks or check-ins already in the account, never notes, never the person's email, name or ids. A short first-use screen says this in plain words and asks for explicit consent ("Pebble uses Google's Gemini to help with this conversation. What you type here is sent to Google to write the replies. Please don't include things you don't want shared, like passwords or other people's private details."). Declining leads straight to the manual path.
+- **What we store:** the draft (conversation, slots, proposal) in the person's own account only; deleted when the goal is saved (unless opted in), when the person deletes or abandons it, after 30 days without changes, and with the account. Included in "Download my data". Nothing is logged by the function.
+- **Google side `[VERIFY]` before any real users:** which Gemini API tier and terms apply (paid tier versus free tier differ on whether prompts may be used to improve Google products), retention by Google, and region. **A free-tier key must not be used for real users' personal conversations; this is a decision for the owner (D7).** `docs/legal/AI_USAGE_AND_LIMITATIONS.md` and the Privacy Policy draft are updated in the implementation phase; they remain unreviewed drafts.
+- Text already sent to Google cannot be recalled by us. This is stated in the consent text and the deletion screen.
 
-| Risk                                      | Mitigation                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Feels like a long form                    | One question per screen, only one required answer, Skip everywhere, about three minutes       |
-| Sensitive answers (health, money, family) | Nothing required, "I'd rather not say", no AI, deleted after saving unless the person opts in |
-| Stale drafts pile up                      | 30-day expiry, hidden by policy, purged; scheduled purge planned for hosted (gated)           |
-| Half-saved goal                           | Single transactional RPC                                                                      |
-| Onboarding drop-off                       | Quick form one tap away; flow skippable                                                       |
-| Scope creep                               | Out of scope below                                                                            |
+## 10. Cost, limits and rate control
 
-## 12. Out of scope
+**No price is assumed here.** The model (`GEMINI_MODEL`) and Google's current price list are not decided, so every money figure below is a formula to be filled in once they are `[VERIFY]`. Token sizes are estimates to be measured in the real-Gemini local test.
 
-AI phrasing, planning ladder, milestones, habit creation from the conversation, push notifications, any hosted deployment, changes to account deletion beyond including the new data.
+| Call                      | Input (estimate)                                                                                | Output (estimate)               |
+| ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| One conversation turn     | system prompt about 700 + slots 150 + up to 12 messages 600 to 1500 = about 1.5k to 2.5k tokens | 150 to 300 tokens (limit 400)   |
+| Proposal (roadmap)        | about 2.5k to 3.5k tokens                                                                       | 800 to 1500 tokens (limit 1800) |
+| Typical full conversation | 8 to 10 turns plus 1 proposal: about 20k to 30k input, 3k to 5k output tokens                   |                                 |
 
-## 13. Open items for approval of this revision
+Cost per conversation = (input tokens ÷ 1,000,000 × input price) + (output tokens ÷ 1,000,000 × output price). The owner fills `P_in` and `P_out` from the chosen model's price list; the plan's acceptance step records the actual measured tokens and computed cost. Monthly cost ≈ cost per conversation × conversations per month; a regeneration adds one proposal call.
 
-- **Wording:** are the seven questions, helper texts and example chips in section 4 right? Any question to soften, reword or remove?
-- **Required fields:** only Step 2 (the goal's name). Defaults for area (Personal growth), time frame (6 months) and daily time ("It varies") when skipped. Agreed?
-- **Retention:** 30 days after the last change for unfinished drafts. Agreed, or a different period?
-- **Kept answers:** opt-in switch lives on the review screen and is off by default. Agreed?
-- **Replaces** the earlier `discovery_answers` design with `goal_drafts` (one open draft per person, answers in one validated JSON field). Agreed?
+**Limits (server-side, atomic in the database like the coach limiter, proposed):**
+
+- 14 turns per conversation, 2 proposal generations per conversation.
+- 6 requests per minute and 40 AI calls per person per day for this function (separate counter `discovery_try_consume`, service role only; returns `ok`, `daily_limit`, `too_fast`).
+- A global daily ceiling and a Google-side budget alert are rollout prerequisites (already in the rollout checklist); a hard stop if the budget cap is reached makes the function fail closed to the manual path.
+- Message length 2000, history 12, output tokens capped, 15-second timeout, one retry at most.
+
+## 11. Error handling
+
+Stable error codes reach the app only; each maps to one fixed kind message and a path forward (retry, manual path, save for later). Malformed, empty, too long, off-topic, unsafe or non-JSON model output after one retry counts as `unavailable`. Slot updates not grounded in the person's words are dropped. A proposal that fails validation (too many items, wrong levels, over time, over length) is rejected and falls back to a code-built roadmap skeleton the person can edit, or to the manual path. Network loss keeps the typed message and offers retry. Nothing partial is ever saved: saving is the single transactional function.
+
+## 12. Tests
+
+- **Pure logic (Jest, `discovery-core`):** phase machine for every path (vague, clear, multiple goals, skip everything, back, show-me-now, turn limit), request parsing and limits, slot update grounding (invented facts dropped), output validation (malformed, extra keys, oversized, wrong types, non-JSON), SMART/roadmap validation (levels, counts, minutes within daily time, no model-set dates), crisis detection in conversation and in slots, prompt-injection strings in messages (treated as data), language handling.
+- **Mock Gemini (extend `mock-gemini.mjs`, `test:discovery` script):** end to end against the local stack: unauthenticated, no consent, consent given, a full conversation to a proposal, rate limits per minute and per day, turn cap, timeout, Google 429 and 500, malformed JSON, crisis without a model call, another person's draft refused, no goal or task created by the function, secrets never in responses.
+- **pgTAP:** `goal_drafts` RLS isolation, validation trigger, expiry hiding and purge, `create_goal_from_draft` atomic (all or nothing, cannot use another person's draft, `keep` path, plan items and goal consistent, XP unaffected), limiter privileges and behaviour, cascade on account delete, export inventory, consent column.
+- **Components (RNTL):** consent screen (declining goes manual), chat (quick replies, free text, skip, back, show-me-now, switch to simple questions), typing and error states, fallback message and manual path pre-filled from the draft, draft card resume/delete, review edit and per-level remove, keep-conversation switch off by default, save success and failure (draft kept), "Add to today" creates a task only after the tap.
+- **`test:account`:** export contains drafts and kept conversations; deletion removes them.
+- **Real Gemini local test (owner's local env file, never in chat):** quality rubric on a fixed set of 15 scripted personas (vague, over-ambitious, tired, sensitive health, money stress, non-English, hostile, prompt injection, very short answers, crisis). A person (the owner) reads the transcripts; automatic checks: one question per turn, no invented facts, no diagnosis words, no pressure language, valid JSON, within time limits. Token counts recorded to fill the cost table.
+- **Browser:** 390 and 1280 px, light, dark, reduced motion, keyboard; full conversation with the mock, fallback, manual path, resume after reload, delete draft, save and optional task; no console errors, no overflow, no fake data. Accessibility: focus order, live region for new messages, labels, contrast.
+
+## 13. Delivery phases (each approved before it starts)
+
+| Phase | Scope                                                                                                                                       | Hosted impact |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| G1    | Migration (`goals` columns, `goal_drafts`, consent column, limiter, `create_goal_from_draft`, purge), pgTAP, types, export/deletion updates | none (local)  |
+| G2    | `discovery-core`, `goal-conversation` function, mock Gemini, `test:discovery`, Jest                                                         | none (local)  |
+| G3    | Client logic, consent, chat, manual path, review, draft card, "Add to today", accessibility, reduced motion                                 | none          |
+| G4    | Onboarding integration and `ONBOARDING_UX_SPEC.md` update                                                                                   | none          |
+| G5    | Browser verification, real Gemini local test with the owner's local env file, cost measurements, docs, report                               | none (local)  |
+| later | Hosted deployment of the function and migration through the rollout gates; legal review of AI texts                                         | gated         |
+
+## 14. Risks
+
+| Risk                                  | Mitigation                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Feels like a form, or rambles         | Model writes wording only; short replies; code-directed phases; real-Gemini rubric review   |
+| Model invents facts or gives advice   | Strict prompt; grounding check on slot updates; no personal data sent; output validation    |
+| Pressure or harm in sensitive topics  | Tone rules, skip always allowed, crisis path without a model, persona tests                 |
+| Cost surprise                         | Per-user limits, turn caps, token caps, global budget alert, fail closed to manual          |
+| Free-tier data used for training      | D7: paid tier or terms verified before real users; consent screen; no personal context sent |
+| Prompt injection                      | Inputs are data; no tools; output validated; the model cannot write anything                |
+| Gemini outage or slowness             | 15 s timeout, one retry, graceful manual path with the draft kept                           |
+| Half-saved goal                       | Single transactional function, saved only on confirmation                                   |
+| Stale drafts and stored conversations | 30-day expiry, deleted on save, delete button, deleted with the account                     |
+
+## 15. Out of scope
+
+Streaming or voice, using existing goals/check-ins as context inside this conversation, auto-creating tasks or habits, push notifications, hosted deployment, changing existing coach behaviour.
+
+## 16. Decisions needed from the owner
+
+- **Approve revision 3** as the plan (AI-led, framework-directed, manual fallback).
+- **D7 (new, blocking for real users):** which Gemini tier and model? A paid tier with terms that do not use content for training is recommended before any real user data. Cost formula is filled in once chosen.
+- **D8:** daily limit 40 AI calls and 14 turns per conversation: right, or different?
+- **D9:** Is the 5-year vision stored as one short text on the goal (proposed) acceptable, since the current planning tables have no 5-year level?
+- **D10:** Roadmap items saved as active once the person confirms (proposed), with daily actions kept as text on the weekly item and only the first step offered as a task?
+- **D11:** Consent wording in section 9 and the 30-day draft retention.
