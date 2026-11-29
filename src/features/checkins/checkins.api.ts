@@ -8,6 +8,7 @@ import {
   type CheckinWriteInput,
   type WeeklyReview,
   adjustmentRowSchema,
+  checkinListSchema,
   checkinRowSchema,
   checkinWriteSchema,
   weeklyReviewSchema,
@@ -42,6 +43,18 @@ export async function saveCheckin(input: CheckinWriteInput): Promise<Checkin> {
   });
   if (error) throw toDataAccessError(error);
   return checkinRowSchema.parse(data);
+}
+
+/** Check-ins saved between two local dates (inclusive), oldest first. Days skipped have no row. */
+export async function listCheckins(from: string, to: string): Promise<Checkin[]> {
+  const { data, error } = await getSupabaseClient()
+    .from('daily_checkins')
+    .select(CHECKIN_COLUMNS)
+    .gte('local_date', from)
+    .lte('local_date', to)
+    .order('local_date', { ascending: true });
+  if (error) throw toDataAccessError(error);
+  return checkinListSchema.parse(data);
 }
 
 export async function deleteCheckin(id: string): Promise<void> {

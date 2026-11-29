@@ -8,6 +8,7 @@ import { fontFamilies, spacing, useTheme } from '@/design';
 import { getMood } from '../moods';
 import { useDeleteCheckin, useSaveCheckin, useTodayCheckin } from '../use-checkins';
 import { CheckinForm } from './checkin-form';
+import { MoodWeek } from './mood-week';
 
 /**
  * An optional, quiet check-in. Skipping costs nothing: no XP is lost, nothing is flagged and
@@ -68,6 +69,9 @@ export function CheckinCard({ localDate }: { localDate: string }) {
             color={colors.textSecondary}
           />
         </View>
+        <View style={styles.week}>
+          <MoodWeek localDate={localDate} />
+        </View>
       </Card>
     );
   }
@@ -90,6 +94,9 @@ export function CheckinCard({ localDate }: { localDate: string }) {
             <Button label="Not today" variant="ghost" onPress={() => setDismissed(true)} />
           </View>
         </View>
+      </View>
+      <View style={styles.week}>
+        <MoodWeek localDate={localDate} />
       </View>
     </Card>
   );
@@ -135,6 +142,9 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  week: {
+    marginTop: spacing.sm,
   },
   textAction: {
     minHeight: 32,

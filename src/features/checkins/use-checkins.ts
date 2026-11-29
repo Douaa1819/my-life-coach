@@ -7,9 +7,11 @@ import {
   deleteCheckin,
   getCheckin,
   getWeeklyReview,
+  listCheckins,
   saveCheckin,
 } from './checkins.api';
 import { type CheckinWriteInput } from './checkin.schema';
+import { addDays } from './week';
 
 export const checkinsQueryKeys = {
   day: (userId: string, date: string) => ['checkins', userId, date] as const,
@@ -22,6 +24,15 @@ export function useTodayCheckin(localDate: string | undefined) {
   return useQuery({
     queryKey: checkinsQueryKeys.day(user?.id ?? 'signed-out', localDate ?? 'none'),
     queryFn: user && localDate ? () => getCheckin(localDate) : skipToken,
+  });
+}
+
+/** The last seven days of saved check-ins, ending today. Skipped days simply have no entry. */
+export function useWeekCheckins(localDate: string | undefined) {
+  const user = useSessionUser();
+  return useQuery({
+    queryKey: [...checkinsQueryKeys.allDays(user?.id ?? 'signed-out'), 'week', localDate ?? 'none'],
+    queryFn: user && localDate ? () => listCheckins(addDays(localDate, -6), localDate) : skipToken,
   });
 }
 

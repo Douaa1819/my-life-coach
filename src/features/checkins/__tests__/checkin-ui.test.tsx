@@ -11,12 +11,14 @@ const mockDecide = jest.fn();
 
 let mockToday: { data: unknown; isPending: boolean; isError: boolean };
 let mockWeekly: { data: unknown };
+let mockWeek: { data: unknown[] | undefined };
 
 jest.mock('../use-checkins', () => ({
   useTodayCheckin: () => mockToday,
   useSaveCheckin: () => ({ mutate: mockSave, isPending: false, isError: false, reset: jest.fn() }),
   useDeleteCheckin: () => ({ mutate: mockRemove }),
   useWeeklyReview: () => mockWeekly,
+  useWeekCheckins: () => mockWeek,
   useDecideAdjustment: () => ({ mutate: mockDecide, isPending: false, isError: false }),
 }));
 
@@ -36,6 +38,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockToday = { data: null, isPending: false, isError: false };
   mockWeekly = { data: undefined };
+  mockWeek = { data: [] };
 });
 
 describe('CheckinCard', () => {
@@ -124,6 +127,20 @@ describe('CheckinCard', () => {
     expect(screen.getByText('Thanks for checking in.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
     expect(mockRemove).toHaveBeenCalledWith('c1');
+  });
+
+  test('the week strip appears under the card only when there are real check-ins', async () => {
+    mockWeek = {
+      data: [{ ...saved, id: 'w1', localDate: '2026-11-27', mood: 4, emotion: 'happy' }],
+    };
+    await renderWithProviders(<CheckinCard localDate="2026-11-28" />);
+    expect(screen.getByText('Your week')).toBeOnTheScreen();
+    expect(screen.getByText('😊')).toBeOnTheScreen();
+  });
+
+  test('without any saved check-in there is no week strip', async () => {
+    await renderWithProviders(<CheckinCard localDate="2026-11-28" />);
+    expect(screen.queryByText('Your week')).toBeNull();
   });
 
   test('a load problem hides the card instead of showing an error', async () => {

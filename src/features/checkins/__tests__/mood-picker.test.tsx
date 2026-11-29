@@ -203,6 +203,60 @@ describe('motion and accessibility', () => {
   });
 });
 
+describe('motion personality', () => {
+  test('every emotion has its own resting motion and the set is varied', () => {
+    for (const mood of moods) expect(mood.idle).toBeTruthy();
+    expect(new Set(moods.map((mood) => mood.idle)).size).toBeGreaterThanOrEqual(6);
+    expect(moods.find((m) => m.key === 'loved')!.idle).toBe('heartbeat');
+    expect(moods.find((m) => m.key === 'thrilled')!.idle).toBe('bounce');
+    expect(moods.find((m) => m.key === 'calm')!.idle).toBe('breathe');
+  });
+
+  test('only calm and overwhelmed offer a breathing cue, in plain non-clinical words', () => {
+    const withHint = moods.filter((m) => m.breathingHint).map((m) => m.key);
+    expect(withHint.sort()).toEqual(['calm', 'overwhelmed']);
+    for (const mood of moods) {
+      if (mood.breathingHint)
+        expect(mood.breathingHint).not.toMatch(/treat|cure|therapy|anxiety|disorder|diagnos/i);
+    }
+  });
+
+  test('calm: Pebble breathes and the cue is shown', async () => {
+    await renderWithProviders(<Harness />);
+    expect(screen.queryByTestId('pebble-breathing', hidden)).toBeNull();
+    await fireEvent.press(radio('Calm'));
+    expect(screen.getByTestId('pebble-breathing', hidden)).toBeOnTheScreen();
+    expect(screen.getByText('Breathe in as Pebble grows, out as it settles.')).toBeOnTheScreen();
+  });
+
+  test('overwhelmed: the slow breath is offered, never a task', async () => {
+    await renderWithProviders(<Harness />);
+    await fireEvent.press(radio('Overwhelmed'));
+    expect(screen.getByText(/One slow breath with Pebble/)).toBeOnTheScreen();
+    expect(screen.getByTestId('pebble-breathing', hidden)).toBeOnTheScreen();
+  });
+
+  test('other moods do not breathe', async () => {
+    await renderWithProviders(<Harness />);
+    await fireEvent.press(radio('Happy'));
+    expect(screen.queryByTestId('pebble-breathing', hidden)).toBeNull();
+  });
+
+  test('choosing a face releases a one-time burst; with reduced motion there is none', async () => {
+    await renderWithProviders(<Harness />);
+    await fireEvent.press(radio('Loved'));
+    expect(screen.getByTestId('mood-burst', hidden)).toBeOnTheScreen();
+  });
+
+  test('reduced motion: no burst and no breathing, but the cue text is still there', async () => {
+    mockReduceMotion = true;
+    await renderWithProviders(<Harness />);
+    await fireEvent.press(radio('Calm'));
+    expect(screen.queryByTestId('mood-burst', hidden)).toBeNull();
+    expect(screen.getByText('Breathe in as Pebble grows, out as it settles.')).toBeOnTheScreen();
+  });
+});
+
 describe('the emotions themselves', () => {
   /** The database maps emotions to a 1 to 5 mood with this same table. */
   const expected: Record<MoodKey, number> = {

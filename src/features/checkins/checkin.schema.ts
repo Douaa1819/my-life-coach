@@ -101,6 +101,7 @@ export const checkinRowSchema = z
   }));
 
 export type Checkin = z.output<typeof checkinRowSchema>;
+export const checkinListSchema = z.array(checkinRowSchema);
 
 const reviewRowSchema = z
   .object({
