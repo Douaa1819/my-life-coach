@@ -1,6 +1,6 @@
 # Guided goal conversation: implementation plan and UX flow
 
-**Status: PLAN ONLY (revision 5: Gemini Free Tier for development and controlled testing only). Nothing here is built. G1 does not start until the product owner gives final approval of this revision.**
+**Status: PLAN ONLY (revision 6: owner decisions D8 to D14 recorded; consent wording drafted for review, NOT final). Nothing here is built. G1 does not start until the product owner gives the go-ahead.**
 
 ## 1. Goal
 
@@ -192,6 +192,48 @@ Triggers: no `GEMINI_MODEL`/key, timeout (about 15 s), Google error, quota, malf
 - **Google side `[VERIFY]` before any real users:** which Gemini API tier and terms apply (paid tier versus free tier differ on whether prompts may be used to improve Google products), retention by Google, and region. **A free-tier key must not be used for real users' personal conversations; this is a decision for the owner (D7).** `docs/legal/AI_USAGE_AND_LIMITATIONS.md` and the Privacy Policy draft are updated in the implementation phase; they remain unreviewed drafts.
 - Text already sent to Google cannot be recalled by us. This is stated in the consent text and the deletion screen.
 
+## 9a. Exact consent and notice wording (DRAFT for owner review, not final, not legal advice)
+
+Nothing below is implemented or final. The owner reads and edits every word before G3 uses it. `[VERIFY]` items need a qualified reviewer before real users.
+
+### A. Test-mode notice (shown at the start of every AI conversation while `GEMINI_TIER=free_dev`)
+
+> **Test mode**
+>
+> This AI conversation uses Google's free Gemini service, which is meant for testing.
+> Google may keep what you type here, use it to improve its products, and have people read it.
+>
+> Please type only made-up or non-sensitive examples. Never type real personal details, health, money or family information, or anything you would not want others to read.
+>
+> [ I understand, continue ] [ Use simple questions instead ]
+
+Behaviour: shown every time a new AI conversation starts; "I understand" sends `test_notice_ack = true` for that conversation only; declining opens the manual questions with nothing sent to Google; only allow-listed test accounts ever see the AI path.
+
+### B. First-use consent for real users (ONLY for `GEMINI_TIER=paid_approved`, blocked by D7b; wording depends on the tier the owner approves)
+
+> **Talk it through with Pebble**
+>
+> Pebble uses Google's Gemini AI to write its replies. To do that, the messages you type in this conversation are sent to Google. We do not send your other goals, tasks, check-ins or notes, and we do not send your name or email.
+>
+> `[VERIFY: what Google does with this text under the approved tier, how long it is kept, and where]`
+>
+> Please don't include passwords, or private details about other people. Once text has been sent to Google we can't take it back.
+>
+> Your conversation is saved as a draft in your account so you can continue later. It is deleted when you save your goal (unless you choose to keep it), when you delete it, after 30 days without changes, and when you delete your account.
+>
+> Pebble is a supportive coach, not a doctor or therapist, and doesn't give medical, legal or financial advice. If you are struggling, please reach out to a real person.
+>
+> [ Agree and continue ] [ Use simple questions instead ]
+
+Behaviour: asked once, the choice is stored (`coach_settings.discovery_ai_consent_at`), can be withdrawn at any time in Profile (withdrawing deletes nothing already stored, and the manual path stays available), and is never pre-ticked.
+
+### C. Fixed messages already in the plan (also for review)
+
+- Quota reached: "Pebble's AI helper is busy right now. Let's keep going with simple questions. Everything you've said is saved."
+- Our daily limit: "Pebble needs a rest for today. You can carry on with a few simple questions, or come back tomorrow."
+- Gemini unavailable: "I can't reach my thinking helper right now, but we don't need it. Want to continue with a few simple questions? Everything you've told me so far is kept."
+- Keep-conversation switch: "Off: your conversation is deleted as soon as the goal is saved. On: it stays in your account so you can read it again. You can turn this off and delete it any time from the goal."
+
 ## 10. Cost, limits and rate control
 
 **No price is assumed here.** The model (`GEMINI_MODEL`) and Google's current price list are not decided, so every money figure below is a formula to be filled in once they are `[VERIFY]`. Token sizes are estimates to be measured in the real-Gemini local test.
@@ -301,12 +343,12 @@ Streaming or voice, using existing goals/check-ins as context inside this conver
 
 ## 16. Decisions needed from the owner
 
-- **Approve revision 5** as the plan (AI-led, framework-directed, manual fallback, Free Tier for development only).
-- **D13:** development model: `gemini-3.5-flash-lite` (proposed) or `gemini-3.6-flash`; and the free-tier limits you see in AI Studio for it (section 10a).
-- **D14:** the test-account allow-list (`DISCOVERY_TEST_USER_IDS`) and the fail-closed `GEMINI_TIER` rule: agreed?
+- **Revision 6 go-ahead:** not yet given. Open items are listed first below.
+- **D13 (approved, quotas still to confirm):** `gemini-3.5-flash-lite` for controlled development testing. Its free-tier limits could not be read from public pages; the owner confirms them in Google AI Studio (section 10a) before the G5 real-Gemini test.
+- **D14 (approved):** `DISCOVERY_TEST_USER_IDS` allow-list; fail closed unless `GEMINI_TIER` is explicitly set to `free_dev` or `paid_approved`.
 - **D7 (decided):** Free Tier for development and controlled testing only (section 10a). **D7b (still blocking for real users and production):** which privacy-preserving paid tier, model and cost cap, decided after the data-use terms are reviewed. Original question: which Gemini tier and model? A paid tier with terms that do not use content for training is recommended before any real user data. Cost formula is filled in once chosen.
-- **D8:** daily limit 40 AI calls and 14 turns per conversation: right, or different?
-- **D9:** Is the 5-year vision stored as one short text on the goal (proposed) acceptable, since the current planning tables have no 5-year level?
-- **D10:** Roadmap items saved as active once the person confirms (proposed), with daily actions kept as text on the weekly item and only the first step offered as a task?
-- **D11:** Consent wording in section 9 (the 30-day draft retention is approved).
-- **D12:** `goals.category` is required. With "Not sure yet" the area stays unset through the conversation and the person confirms a suggestion on the review screen (proposed, smallest change). The alternative, making `category` nullable, touches every goal screen, filter and type; choose it only if you want goals without an area.
+- **D8 (approved):** 40 AI calls per person per day, 14 turns per conversation, 6 calls per minute, all enforced server-side.
+- **D9 (approved):** a short, editable 5-year vision text stored on the goal (`goals.five_year_vision`).
+- **D10 (approved):** roadmap items are saved as active only after the person confirms them; daily actions stay as text on the weekly item and only the first step can become a task, on tap.
+- **D11 (OPEN):** consent wording is **not final**. The exact draft texts are in section 9a for the owner to review and edit. The 30-day draft retention is approved.
+- **D12 (approved):** the area stays unset during discovery and the person confirms it on the review screen (`goals.category` stays required).
