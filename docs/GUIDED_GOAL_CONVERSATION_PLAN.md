@@ -194,38 +194,52 @@ Triggers: no `GEMINI_MODEL`/key, timeout (about 15 s), Google error, quota, malf
 
 ## 9a. Exact consent and notice wording (DRAFT for owner review, not final, not legal advice)
 
-Nothing below is implemented or final. The owner reads and edits every word before G3 uses it. `[VERIFY]` items need a qualified reviewer before real users.
+Nothing below is implemented or final. The owner has supplied the wording for A and B (recorded below as given); every word is confirmed again before G3 uses it. `[VERIFY]` items need a qualified reviewer before real users.
 
-### A. Test-mode notice (shown at the start of every AI conversation while `GEMINI_TIER=free_dev`)
+### A. Test-mode notice (owner-provided wording; shown at the start of every AI conversation while `GEMINI_TIER=free_dev`)
 
-> **Test mode**
+> ### Test mode
 >
-> This AI conversation uses Google's free Gemini service, which is meant for testing.
-> Google may keep what you type here, use it to improve its products, and have people read it.
+> This is a test version of Pebble's AI coach.
 >
-> Please type only made-up or non-sensitive examples. Never type real personal details, health, money or family information, or anything you would not want others to read.
+> Your messages will be sent to Google's free Gemini service. Google may store and review what you type and use it to improve its products.
 >
-> [ I understand, continue ] [ Use simple questions instead ]
+> **Please use fictional examples only.** Do not enter your real name, personal details, health information, financial information, family matters, passwords, or anything private.
+>
+> You can continue with simple questions instead. Your choice will not affect your ability to use the app.
+>
+> [ I understand, continue ]
+> [ Use simple questions instead ]
 
 Behaviour: shown every time a new AI conversation starts; "I understand" sends `test_notice_ack = true` for that conversation only; declining opens the manual questions with nothing sent to Google; only allow-listed test accounts ever see the AI path.
 
-### B. First-use consent for real users (ONLY for `GEMINI_TIER=paid_approved`, blocked by D7b; wording depends on the tier the owner approves)
+### B. First-use consent (owner-provided wording; future paid tier only, blocked by D7b)
 
-> **Talk it through with Pebble**
+> **A little information about your AI coach**
 >
-> Pebble uses Google's Gemini AI to write its replies. To do that, the messages you type in this conversation are sent to Google. We do not send your other goals, tasks, check-ins or notes, and we do not send your name or email.
+> Pebble uses Google's Gemini AI to help you explore your goals and turn your ideas into realistic steps.
 >
-> `[VERIFY: what Google does with this text under the approved tier, how long it is kept, and where]`
+> If you choose to continue, the messages you write in this conversation will be sent to Google to generate Pebble's replies.
 >
-> Please don't include passwords, or private details about other people. Once text has been sent to Google we can't take it back.
+> **What is shared?**
+> Only the messages you enter in this conversation are sent to Google. Your other goals, tasks, habits, check-ins, notes, name and email are not sent as part of this request.
 >
-> Your conversation is saved as a draft in your account so you can continue later. It is deleted when you save your goal (unless you choose to keep it), when you delete it, after 30 days without changes, and when you delete your account.
+> Please avoid including passwords or private information about other people. Once a message has been sent to Google, Pebble cannot retrieve it from Google's systems.
 >
-> Pebble is a supportive coach, not a doctor or therapist, and doesn't give medical, legal or financial advice. If you are struggling, please reach out to a real person.
+> **Your conversation and your privacy**
+> Your conversation draft is stored securely in your account. It is deleted when you save your goal, delete the draft, or when the draft expires after 30 days without changes. If you choose to keep your original answers with your goal, you can later turn this off and delete them from the goal details.
 >
-> [ Agree and continue ] [ Use simple questions instead ]
+> **A note about Pebble**
+> Pebble is an AI coaching assistant, not a doctor, therapist or emergency service. Its suggestions may not always be accurate. You are always in control of your goals and decisions.
+>
+> You can withdraw your consent at any time in Profile and continue using simple questions instead.
+>
+> [ Agree and continue ]
+> [ Use simple questions instead ]
 
-Behaviour: asked once, the choice is stored (`coach_settings.discovery_ai_consent_at`), can be withdrawn at any time in Profile (withdrawing deletes nothing already stored, and the manual path stays available), and is never pre-ticked.
+Behaviour: asked once and stored (`coach_settings.discovery_ai_consent_at`), never pre-ticked, withdrawable in Profile (withdrawing deletes nothing already stored; the manual path stays available). **Before this text is used with real users it must say what Google does with the text under the approved paid tier (retention, region, no training), and it needs the legal review in `docs/legal/LEGAL_REVIEW_CHECKLIST.md`. `[VERIFY]`** Two points the owner may want to add: that the draft's text is also included in "Download my data", and that a conversation draft can be deleted at any time from the Goals tab.
+
+Status: wording supplied by the owner on 2026-11-30. **D11 is not marked final until the owner confirms it.**
 
 ### C. Fixed messages already in the plan (also for review)
 
@@ -278,7 +292,7 @@ Reported by Google's pricing and models pages today, with a Stable badge and a f
 - In `free_dev` mode the function **only serves allow-listed test accounts** (secret `DISCOVERY_TEST_USER_IDS`, user ids the owner creates for testing) and only when the request carries `test_notice_ack = true`. Any other account gets `unavailable` (manual path). A real user who reaches a deployed function cannot send text to the Free Tier, even by accident.
 - **Notice before every AI test:** at the start of each AI conversation in `free_dev` mode the app shows a fixed screen: _"Test mode. This AI uses Google's free Gemini service. Google may keep and read what you type here to improve its products, including people reviewing it. Only type made-up or non-sensitive examples, never real personal details."_ with **I understand, continue** and **Use simple questions instead**. The acknowledgement is sent with each conversation start and checked server-side. Declining goes straight to the manual path.
 - Local development uses test accounts on the local stack and the mock Gemini by default. The real Free Tier is used only in the explicit G5 local test, with the owner's git-ignored env file (never typed into chat) and made-up persona text only.
-- The existing hosted `GEMINI_API_KEY` stays as it is. **I do not know whether that key belongs to a free or paid Google project**; until you confirm, treat it as Free Tier. The same applies to the existing `coach-chat`: it must not be enabled for real users' conversations on a free-tier key either (recorded in the rollout checklist).
+- **Confirmed by the owner (2026-11-30): the existing Gemini API key belongs to a Google AI Studio Free Tier project.** It stays as it is and is treated as Free Tier: real-user Gemini access stays **blocked** (D7b), no Supabase secret and no billing setting is changed. The same applies to the existing `coach-chat`: it must not be enabled for real users' conversations on this key (recorded in the rollout checklist).
 
 ### Limits (server-side, unchanged)
 
