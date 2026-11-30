@@ -152,6 +152,15 @@ export const goalRowSchema = z
     completed_at: z.string().nullable(),
     created_at: z.string(),
     updated_at: z.string(),
+    // G1 columns for the guided goal conversation. Read (and defaulted) so rows still parse; the
+    // goal screens do not use them yet (that arrives with the conversation screens).
+    why: z.string().nullable().default(null),
+    success_note: z.string().nullable().default(null),
+    starting_point: z.string().nullable().default(null),
+    obstacle: z.string().nullable().default(null),
+    measure_target: z.number().nullable().default(null),
+    measure_unit: z.string().nullable().default(null),
+    five_year_vision: z.string().nullable().default(null),
   } satisfies { [Key in keyof GoalRow]: z.ZodType<GoalRow[Key]> })
   .transform((row) => ({
     id: row.id,

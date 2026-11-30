@@ -43,6 +43,9 @@ begin
     values (uid, convo, tag || ' step', 5, 1);
   insert into public.coach_usage (user_id, usage_date) values (uid, '2026-11-28');
   insert into public.account_export_requests (user_id) values (uid);
+  insert into public.goal_drafts (user_id, slots, messages)
+    values (uid, '{"wish": "Draft wish"}'::jsonb, '[{"role": "user", "content": "Draft hello"}]'::jsonb);
+  insert into public.discovery_usage_events (user_id) values (uid);
 end;
 $$;
 
@@ -57,7 +60,7 @@ insert into personal_tables values
   ('weekly_reviews', 'user_id'), ('plan_adjustments', 'user_id'), ('xp_ledger', 'user_id'),
   ('notification_preferences', 'user_id'), ('coach_settings', 'user_id'), ('coach_conversations', 'user_id'),
   ('coach_messages', 'user_id'), ('coach_suggestions', 'user_id'), ('coach_usage', 'user_id'),
-  ('account_export_requests', 'user_id');
+  ('account_export_requests', 'user_id'), ('goal_drafts', 'user_id'), ('discovery_usage_events', 'user_id');
 
 -- The tables that have NO row for this person.
 create function pg_temp.empty_tables_for(uid uuid) returns setof text language plpgsql as $$

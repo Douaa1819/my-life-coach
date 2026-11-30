@@ -89,6 +89,7 @@ export type Database = {
       coach_settings: {
         Row: {
           created_at: string;
+          discovery_ai_consent_at: string | null;
           share_checkins: boolean;
           share_goals: boolean;
           share_habits: boolean;
@@ -99,6 +100,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          discovery_ai_consent_at?: string | null;
           share_checkins?: boolean;
           share_goals?: boolean;
           share_habits?: boolean;
@@ -108,6 +110,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          discovery_ai_consent_at?: string | null;
           share_checkins?: boolean;
           share_goals?: boolean;
           share_habits?: boolean;
@@ -237,19 +240,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      discovery_usage_events: {
+        Row: {
+          created_at: string;
+          id: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      goal_drafts: {
+        Row: {
+          created_at: string;
+          current_phase: string;
+          expires_at: string | null;
+          goal_id: string | null;
+          id: string;
+          messages: NonNullable<Json>;
+          mode: string;
+          proposal: Json | null;
+          proposals_made: number;
+          slots: NonNullable<Json>;
+          status: string;
+          turns: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          current_phase?: string;
+          expires_at?: string | null;
+          goal_id?: string | null;
+          id?: string;
+          messages?: NonNullable<Json>;
+          mode?: string;
+          proposal?: Json | null;
+          proposals_made?: number;
+          slots?: NonNullable<Json>;
+          status?: string;
+          turns?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          current_phase?: string;
+          expires_at?: string | null;
+          goal_id?: string | null;
+          id?: string;
+          messages?: NonNullable<Json>;
+          mode?: string;
+          proposal?: Json | null;
+          proposals_made?: number;
+          slots?: NonNullable<Json>;
+          status?: string;
+          turns?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'goal_drafts_goal_id_fkey';
+            columns: ['goal_id'];
+            isOneToOne: false;
+            referencedRelation: 'goals';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       goals: {
         Row: {
           category: string;
           completed_at: string | null;
           created_at: string;
           description: string | null;
+          five_year_vision: string | null;
           horizon: string;
           id: string;
+          measure_target: number | null;
+          measure_unit: string | null;
+          obstacle: string | null;
+          starting_point: string | null;
           status: string;
+          success_note: string | null;
           target_date: string | null;
           title: string;
           updated_at: string;
           user_id: string;
+          why: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -257,26 +346,40 @@ export type Database = {
           completed_at?: string | null;
           created_at?: string;
           description?: string | null;
+          five_year_vision?: string | null;
           horizon: string;
           id?: string;
+          measure_target?: number | null;
+          measure_unit?: string | null;
+          obstacle?: string | null;
+          starting_point?: string | null;
           status?: string;
+          success_note?: string | null;
           target_date?: string | null;
           title: string;
           updated_at?: string;
           user_id?: string;
+          why?: string | null;
         };
         Update: {
           category?: string;
           completed_at?: string | null;
           created_at?: string;
           description?: string | null;
+          five_year_vision?: string | null;
           horizon?: string;
           id?: string;
+          measure_target?: number | null;
+          measure_unit?: string | null;
+          obstacle?: string | null;
+          starting_point?: string | null;
           status?: string;
+          success_note?: string | null;
           target_date?: string | null;
           title?: string;
           updated_at?: string;
           user_id?: string;
+          why?: string | null;
         };
         Relationships: [];
       };
@@ -820,6 +923,10 @@ export type Database = {
         Returns: undefined;
       };
       complete_task: { Args: { p_task_id: string }; Returns: Json };
+      create_goal_from_draft: {
+        Args: { p_draft_id: string; p_goal: Json; p_keep?: boolean; p_roadmap?: Json };
+        Returns: string;
+      };
       decide_adjustment: {
         Args: { p_accept: boolean; p_adjustment_id: string };
         Returns: {
@@ -840,9 +947,38 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      discovery_try_consume: {
+        Args: { p_daily_limit: number; p_per_minute: number; p_user: string };
+        Returns: string;
+      };
       dismiss_coach_suggestion: { Args: { p_suggestion_id: string }; Returns: undefined };
       export_try_consume: { Args: { p_user: string; p_window?: string }; Returns: boolean };
       get_weekly_review: { Args: Record<PropertyKey, never>; Returns: Json };
+      goal_draft_start: {
+        Args: { p_mode?: string; p_user: string };
+        Returns: {
+          created_at: string;
+          current_phase: string;
+          expires_at: string | null;
+          goal_id: string | null;
+          id: string;
+          messages: NonNullable<Json>;
+          mode: string;
+          proposal: Json | null;
+          proposals_made: number;
+          slots: NonNullable<Json>;
+          status: string;
+          turns: number;
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'goal_drafts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       habit_streak: { Args: { p_habit_id: string }; Returns: Json };
       log_checkin: {
         Args: {
@@ -875,6 +1011,34 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      purge_expired_goal_drafts: { Args: Record<PropertyKey, never>; Returns: number };
+      purge_my_expired_goal_drafts: { Args: Record<PropertyKey, never>; Returns: number };
+      save_goal_draft: {
+        Args: { p_phase?: string; p_slots: Json };
+        Returns: {
+          created_at: string;
+          current_phase: string;
+          expires_at: string | null;
+          goal_id: string | null;
+          id: string;
+          messages: NonNullable<Json>;
+          mode: string;
+          proposal: Json | null;
+          proposals_made: number;
+          slots: NonNullable<Json>;
+          status: string;
+          turns: number;
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'goal_drafts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_discovery_ai_consent: { Args: { p_granted: boolean }; Returns: string };
       skip_task: { Args: { p_task_id: string }; Returns: undefined };
       uncheck_habit: { Args: { p_habit_id: string }; Returns: Json };
       undo_task: { Args: { p_task_id: string }; Returns: Json };

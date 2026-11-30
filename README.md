@@ -51,25 +51,26 @@ Full instructions, including Android, iOS, the AI coach checks and troubleshooti
 
 ## Scripts
 
-| Command                  | What it does                                                             |
-| ------------------------ | ------------------------------------------------------------------------ |
-| `npm run typecheck`      | `tsc --noEmit`                                                           |
-| `npm run lint`           | `expo lint` (ESLint flat config)                                         |
-| `npm run format`         | Prettier write                                                           |
-| `npm run format:check`   | Prettier check                                                           |
-| `npm test`               | Jest                                                                     |
-| `npm run test:ci`        | Jest with coverage                                                       |
-| `npm run verify`         | Typecheck, lint, format check and tests (the CI gate)                    |
-| `npm run verify:android` | Production Hermes bundle for Android into `dist/` (ignored)              |
-| `npm run db:start`       | Start the local Supabase stack (needs Docker Desktop)                    |
-| `npm run db:stop`        | Stop the local stack                                                     |
-| `npm run db:reset`       | Recreate the local database from `supabase/migrations/`                  |
-| `npm run db:test`        | pgTAP database tests (RLS, constraints, triggers, XP, streaks)           |
-| `npm run db:types`       | Regenerate `src/lib/supabase/database.types.ts`                          |
-| `npm run test:rls`       | Two-user RLS check through the REST API (local stack only)               |
-| `npm run test:auth`      | End-to-end auth flow with email links (local stack only)                 |
-| `npm run test:coach`     | AI Coach function checks with a mock model (local stack, see setup docs) |
-| `npm run test:account`   | Account export and deletion checks (local stack, `functions serve`)      |
+| Command                  | What it does                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `npm run typecheck`      | `tsc --noEmit`                                                                      |
+| `npm run lint`           | `expo lint` (ESLint flat config)                                                    |
+| `npm run format`         | Prettier write                                                                      |
+| `npm run format:check`   | Prettier check                                                                      |
+| `npm test`               | Jest                                                                                |
+| `npm run test:ci`        | Jest with coverage                                                                  |
+| `npm run verify`         | Typecheck, lint, format check and tests (the CI gate)                               |
+| `npm run verify:android` | Production Hermes bundle for Android into `dist/` (ignored)                         |
+| `npm run db:start`       | Start the local Supabase stack (needs Docker Desktop)                               |
+| `npm run db:stop`        | Stop the local stack                                                                |
+| `npm run db:reset`       | Recreate the local database from `supabase/migrations/`                             |
+| `npm run db:test`        | pgTAP database tests (RLS, constraints, triggers, XP, streaks)                      |
+| `npm run db:types`       | Regenerate `src/lib/supabase/database.types.ts`                                     |
+| `npm run test:rls`       | Two-user RLS check through the REST API (local stack only)                          |
+| `npm run test:auth`      | End-to-end auth flow with email links (local stack only)                            |
+| `npm run test:coach`     | AI Coach function checks with a mock model (local stack, see setup docs)            |
+| `npm run test:account`   | Account export and deletion checks (local stack, `functions serve`)                 |
+| `npm run test:discovery` | Guided goal conversation checks with a mock Gemini (local stack, `functions serve`) |
 
 ## Architecture in brief
 

@@ -1,6 +1,6 @@
 # Guided goal conversation: implementation plan and UX flow
 
-**Status: PLAN ONLY (revision 6: owner decisions D8 to D14 recorded; consent wording drafted for review, NOT final). Nothing here is built. G1 does not start until the product owner gives the go-ahead.**
+**Status: G1 (database) and G2 (Edge Function, mock Gemini only) are BUILT and verified locally on 2026-11-30, uncommitted pending the owner. G3 (screens), G4, G5 are NOT started: G3 waits for the Android smoke test (Q3). No real Gemini call has ever been made. Hosted Supabase untouched.**
 
 ## 1. Goal
 
@@ -366,3 +366,13 @@ Streaming or voice, using existing goals/check-ins as context inside this conver
 - **D10 (approved):** roadmap items are saved as active only after the person confirms them; daily actions stay as text on the weekly item and only the first step can become a task, on tap.
 - **D11 (OPEN):** consent wording is **not final**. The exact draft texts are in section 9a for the owner to review and edit. The 30-day draft retention is approved.
 - **D12 (approved):** the area stays unset during discovery and the person confirms it on the review screen (`goals.category` stays required).
+
+## 17. Built status: G1 and G2 (local only)
+
+**G1, database** (`supabase/migrations/20261130100000_goal_drafts.sql`, applied to the local database only): optional goal fields (`why`, `success_note`, `starting_point`, `obstacle`, `measure_target`/`measure_unit`, `five_year_vision`); `goal_drafts` (one open draft per person, 30-day expiry from the last change, RLS read and delete for the owner only, all writes through validated functions); `discovery_usage_events` and `discovery_try_consume` (service role only: 40 per day, 6 per minute); `coach_settings.discovery_ai_consent_at` with `set_discovery_ai_consent`; `goal_draft_start` (service role), `save_goal_draft` (manual path), `purge_my_expired_goal_drafts`, `purge_expired_goal_drafts` (service role, for a future scheduled job); `create_goal_from_draft`, one transaction that creates the goal and the confirmed roadmap in the existing `plan_items` levels (active, `source = 'coach'`, periods computed from the person's local date, parent rules and horizon rules enforced), never a task, then deletes the draft or keeps it only when the person opted in. The export (`goalDrafts`) and the deletion inventory include the new tables.
+
+**G2, function** (`supabase/functions/goal-conversation`, pure logic in `_shared/discovery-core.ts`): fails closed unless `GEMINI_TIER` is exactly `free_dev` or `paid_approved`; `free_dev` serves only accounts in `DISCOVERY_TEST_USER_IDS` and only with `test_notice_ack`; the tier can never be chosen by the client; code-directed phases; slot values the person did not say are dropped; a declining message never fills a slot; pressure and diagnosis replies are rejected; one question per reply; crisis wording gets the fixed reply with no model call, no usage and nothing stored; one retry for unusable output, none for a quota failure; Google 429 maps to `quota_exceeded`; our own limits map to `daily_limit` and `rate_limited`; 14 turns and 2 proposals per conversation; a proposal never contains model-chosen dates or personal facts; a code-built fallback proposal uses only the person's words. Only the mock Gemini was used.
+
+**Verified:** pgTAP 661 (78 new), Jest 790 (106 new for `discovery-core`), `npm run test:discovery` 48 checks against the local stack with the mock, plus `test:rls`, `test:auth`, `test:coach`, `test:account` still passing.
+
+**Not verified:** any real Gemini call; any device; the screens (not built); the hosted project (untouched); the scheduled purge on hosted (a later gate); `coach-chat` does not yet enforce `GEMINI_TIER` (roadmap item A10, a separate approval).

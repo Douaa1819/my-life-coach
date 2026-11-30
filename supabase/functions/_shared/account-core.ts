@@ -34,6 +34,7 @@ export const EXPORT_TABLES = [
   { key: 'coachMessages', table: 'coach_messages', order: 'id' },
   { key: 'coachSuggestions', table: 'coach_suggestions', order: 'id' },
   { key: 'coachUsage', table: 'coach_usage', order: 'usage_date' },
+  { key: 'goalDrafts', table: 'goal_drafts', order: 'id' },
 ] as const;
 
 export type ExportKey = (typeof EXPORT_TABLES)[number]['key'];
@@ -64,6 +65,7 @@ export const EXPORT_NOT_INCLUDED = [
   'Sign-in sessions and security tokens.',
   'Sound, vibration and motion preferences and scheduled reminders. They live on your device only.',
   'Global app rules that are not about you (for example how much XP an action is worth).',
+  'Technical counters that only enforce rate limits (export and AI conversation call times).',
 ];
 
 export function buildExport(input: {
