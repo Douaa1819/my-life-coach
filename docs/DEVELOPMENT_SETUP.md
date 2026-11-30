@@ -87,19 +87,20 @@ Plain `http` is accepted only in development builds; production builds require `
 
 ## 5. Run the tests and quality checks
 
-| Command                | What it checks                                                           | Needs Docker/Supabase |
-| ---------------------- | ------------------------------------------------------------------------ | :-------------------: |
-| `npm run typecheck`    | TypeScript (`tsc --noEmit`)                                              |          no           |
-| `npm run lint`         | ESLint through `expo lint`                                               |          no           |
-| `npm run format:check` | Prettier (`npm run format` fixes)                                        |          no           |
-| `npm test`             | Jest unit and component tests (602 at the time of writing)               |          no           |
-| `npm run test:ci`      | Jest with coverage                                                       |          no           |
-| `npm run verify`       | typecheck + lint + format check + `test:ci` (the same gate as CI)        |          no           |
-| `npm run db:test`      | pgTAP database tests: RLS, constraints, triggers, XP, streaks (560)      |        **yes**        |
-| `npm run test:rls`     | Two real users try to read and change each other's data via the REST API |        **yes**        |
-| `npm run test:auth`    | Sign-up, verification, reset and link handling                           |        **yes**        |
-| `npm run test:coach`   | AI Coach function end to end with a mock model (needs the steps below)   |        **yes**        |
-| `npm run test:account` | Account export and deletion end to end (`npx supabase functions serve`)  |        **yes**        |
+| Command                  | What it checks                                                                                                                   | Needs Docker/Supabase |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | :-------------------: |
+| `npm run typecheck`      | TypeScript (`tsc --noEmit`)                                                                                                      |          no           |
+| `npm run lint`           | ESLint through `expo lint`                                                                                                       |          no           |
+| `npm run format:check`   | Prettier (`npm run format` fixes)                                                                                                |          no           |
+| `npm test`               | Jest unit and component tests (602 at the time of writing)                                                                       |          no           |
+| `npm run test:ci`        | Jest with coverage                                                                                                               |          no           |
+| `npm run verify`         | typecheck + lint + format check + `test:ci` (the same gate as CI)                                                                |          no           |
+| `npm run db:test`        | pgTAP database tests: RLS, constraints, triggers, XP, streaks (560)                                                              |        **yes**        |
+| `npm run test:rls`       | Two real users try to read and change each other's data via the REST API                                                         |        **yes**        |
+| `npm run test:auth`      | Sign-up, verification, reset and link handling                                                                                   |        **yes**        |
+| `npm run test:coach`     | AI Coach function end to end with a mock model (needs the steps below)                                                           |        **yes**        |
+| `npm run test:account`   | Account export and deletion end to end (`npx supabase functions serve`)                                                          |        **yes**        |
+| `npm run test:discovery` | Guided goal conversation end to end with a MOCK Gemini (`functions serve goal-conversation`, see `supabase/functions/README.md`) |        **yes**        |
 
 The first five commands also run in CI on every pull request. The last four need Docker and are run locally.
 

@@ -78,7 +78,8 @@
     "test:rls": "node scripts/verify-rls.mjs",
     "test:coach": "node scripts/verify-coach.mjs",
     "test:auth": "node scripts/verify-auth-flow.mjs",
-    "test:account": "node scripts/verify-account.mjs"
+    "test:account": "node scripts/verify-account.mjs",
+    "test:discovery": "node scripts/verify-discovery.mjs"
   },
   "jest": {
     "preset": "jest-expo",

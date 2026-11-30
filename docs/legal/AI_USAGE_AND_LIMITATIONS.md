@@ -41,3 +41,7 @@ Messages are processed by Google. Retention and model-training terms depend on t
 ## Reporting a problem
 
 `[PLACEHOLDER: contact]`. `[VERIFY]` whether any region requires AI-interaction notices beyond this disclosure.
+
+## Development note: Free Tier (not for users)
+
+During development the Gemini Free Tier may be used with **synthetic test data only**. Its terms allow Google to use submitted content to improve its products and to have it reviewed by people, and prohibit sensitive or personal information. Before real users, this document, the Privacy Policy and the consent text must describe the actual paid tier, retention and regions that the owner approves. `[VERIFY]`

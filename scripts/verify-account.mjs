@@ -127,7 +127,7 @@ try {
     'it never contains a password hash or token',
     !/encrypted_password|refresh_token|access_token|service_role/i.test(text),
   );
-  check('it has every section', Object.keys(r.json?.data ?? {}).length === 17);
+  check('it has every section', Object.keys(r.json?.data ?? {}).length === 18);
 
   r = await call('export-my-data', alice);
   check(

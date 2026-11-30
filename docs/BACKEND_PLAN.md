@@ -2,7 +2,7 @@
 
 Status: **proposal, nothing executed.** No migration has been run, no table changed, no function deployed, no hosted project touched. This builds on the "Proposed" section of [DATABASE.md](DATABASE.md) and the rules in [SECURITY.md](SECURITY.md). Where this plan differs from DATABASE.md, it says so.
 
-**Implementation status (all local; nothing deployed or applied to a hosted project).** B1 `plan_items` and `tasks`, B2 XP, B3 habits and streaks, B4 check-ins and the weekly review, B5 reminder preferences (reminders scheduled on the device), and B6/B7 the AI Coach foundation and `coach-chat` function are built and tested against the local stack. See [DATABASE.md](DATABASE.md) for what exists. Not built: account export and deletion (B8), server push notifications, `discovery_answers` and the guided discovery flow, and the SMART columns on `goals`.
+**Implementation status (all local; nothing deployed or applied to a hosted project).** B1 `plan_items` and `tasks`, B2 XP, B3 habits and streaks, B4 check-ins and the weekly review, B5 reminder preferences (reminders scheduled on the device), and B6/B7 the AI Coach foundation and `coach-chat` function are built and tested against the local stack. See [DATABASE.md](DATABASE.md) for what exists. Not built: account export and deletion (B8), server push notifications, the guided goal conversation (`goal_drafts`, the `goal-conversation` function and the new concrete columns on `goals`; planned, see [GUIDED_GOAL_CONVERSATION_PLAN.md](GUIDED_GOAL_CONVERSATION_PLAN.md), which replaces the earlier `discovery_answers` / `coach-discovery` design).
 
 ## 0. Decisions
 
@@ -72,7 +72,7 @@ Trigger `private.plan_items_check_tree`: same owner as `goal_id` and `parent_id`
 | `completed_at`            | `timestamptz` null | **Server-only**                                                       |
 | `xp_awarded`              | `integer`          | Default 0. **Server-only**                                            |
 
-**`discovery_answers`** (new; the guided "discovery" conversation)
+**`discovery_answers`** (SUPERSEDED, not built: replaced by `goal_drafts` and the `goal-conversation` function in [GUIDED_GOAL_CONVERSATION_PLAN.md](GUIDED_GOAL_CONVERSATION_PLAN.md); the table below is kept only as history)
 
 | Column          | Type          | Notes                                       |
 | --------------- | ------------- | ------------------------------------------- |
@@ -255,7 +255,7 @@ All three: verify the JWT, parse the body with Zod, build a Supabase client **wi
 
 1. **`coach-chat`**: input `{conversation_id?, message ≤ 2000}`. Steps: authenticate; per-user rate limit and `coach_usage` quota; load a minimal context (active goals, this week's plan items and tasks, completion rate, and check-in summaries only if consent is on; no email or full name); run a safety pre-check; call Gemini with a fixed system prompt (supportive, not clinical, states uncertainty, never diagnoses, never promises outcomes); store both messages; return the reply. Crisis-language messages short-circuit to a fixed, kind message pointing to local emergency and support resources, with `safety_flag` set and no model call.
 2. **`coach-plan-suggest`**: asks Gemini for structured JSON (a small schema for 1–3 `plan_items` or `tasks`), validates it with Zod, rejects anything outside the allowed levels, dates and lengths, and inserts rows as `status = 'suggested'`, `source = 'coach'`. The model's output can propose, never activate; the person accepts in the app.
-3. **`coach-discovery`**: walks the fixed question list per domain, saves answers to `discovery_answers`, and at the end calls `coach-plan-suggest` logic to propose a first 5-year → 1-year draft for review.
+3. **`coach-discovery`** (SUPERSEDED by `goal-conversation`, AI-led inside a fixed framework; see the plan): walks the fixed question list per domain, saves answers to `discovery_answers`, and at the end calls `coach-plan-suggest` logic to propose a first 5-year → 1-year draft for review.
 
 Gemini output is treated as untrusted text: stored as text, rendered as text, never executed, never used to change XP, status or any permission. Responses carry stable error codes (`rate_limited`, `quota_exceeded`, `invalid_input`, `unavailable`) and generic messages; the app shows a calm fallback and the rest of the app keeps working without the coach.
 

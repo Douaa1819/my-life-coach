@@ -120,7 +120,7 @@ describe('EXPORT_TABLES', () => {
         'coach_messages',
       ]),
     );
-    expect(tables).toHaveLength(17);
+    expect(tables).toHaveLength(18);
   });
 });
 
