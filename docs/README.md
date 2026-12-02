@@ -8,7 +8,6 @@ Start here. Documents are grouped by who they are for. **Status of every claim i
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md)                           | Plain-language description: the problem, vision, features, journey, status                       |
 | [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md)                           | Honest status per feature (built, tested, browser, device, hosted, release) and the status audit |
-| [`RELEASE_NOTES.md`](RELEASE_NOTES.md)                                 | What has been delivered, by milestone and commit                                                 |
 | [`ROADMAP_AND_RELEASE_CHECKLIST.md`](ROADMAP_AND_RELEASE_CHECKLIST.md) | Phased roadmap with estimates and the checklist before release                                   |
 
 ## Build and run it
@@ -36,7 +35,6 @@ Start here. Documents are grouped by who they are for. **Status of every claim i
 | [`DATABASE.md`](DATABASE.md)                                                   | Tables, columns, policies and functions, with local-versus-hosted status |
 | [`BACKEND_PLAN.md`](BACKEND_PLAN.md)                                           | Original design of the backend features (see the status note at its top) |
 | [`SECURITY.md`](SECURITY.md), [`SECURITY-TEST-PLAN.md`](SECURITY-TEST-PLAN.md) | Security model and manual test plan                                      |
-| [`PHASE_4_PLAN.md`](PHASE_4_PLAN.md)                                           | Historical plan for onboarding and design-system adoption                |
 
 Static pages prepared for store requirements (not published): [`../public-pages/`](../public-pages/README.md).
 
