@@ -291,6 +291,18 @@ Migration `20261130100000_goal_drafts.sql`. Local only; not applied to any hoste
 | `set_discovery_ai_consent(granted)`                                           | function | Agree or withdraw. Withdrawing deletes nothing already stored.                                                                                                                                                                                                                                                                                                                                        |
 | `create_goal_from_draft(draft, goal, roadmap, keep)`                          | function | One transaction: the goal, then the confirmed roadmap in the existing `plan_items` levels (`active`, `source = 'coach'`, periods from the person's local date, parent and horizon rules enforced), then the draft is deleted, or kept only when `keep` is true. Never creates a task. Errors: `not_authenticated`, `draft_not_found`, `invalid_goal`, `invalid_roadmap`, `roadmap_level_not_allowed`. |
 
+## Profile preferences (appearance, language, avatar; local only)
+
+Migration `20261201100000_profile_preferences.sql`. Local only; not applied to any hosted project. Designed in [MOCKUP_PARITY_PLAN.md](MOCKUP_PARITY_PLAN.md), section 6. No screen uses it yet: the data layer (`src/lib/preferences/`, `src/features/profile/use-preferences.ts`) is in place and tested, the screens come with the Profile redesign.
+
+| Column       | Allowed values            | Default  | Meaning                                |
+| ------------ | ------------------------- | -------- | -------------------------------------- |
+| `appearance` | `system`, `light`, `dark` | `system` | Follow the phone, Light or Dark        |
+| `language`   | `en`, `fr`, `ar`, or null | null     | Null means follow the phone's language |
+| `avatar`     | `pebble`, `pebble_girl`   | `pebble` | The original Pebble, or Pebble Girl    |
+
+`CHECK` constraints enforce the values. Clients get `update` on these three columns only (a column grant), and the existing "update own profile" policy keeps each person to their own row. The profile row is already part of "Download my data" (whole rows are exported; `npm run test:account` checks the three values appear) and is removed with the account. The app keeps a device copy (secure storage) so the first screen is right before the account loads; the account is the source of truth once signed in, a choice made before sign-up is saved to the new account, and the last saved choice wins. Rollback: drop the three columns (only preferences are lost).
+
 ## Proposed (not implemented)
 
 Each table below is user-owned: RLS on, `user_id` owner column, `select` policy on ownership, and writes limited as described. Sizes are starting points. `user_preferences` and `goals` above are already in the database, and `plan_items` and `tasks` exist in the local database (not hosted); do not recreate them. `xp_rules`, `xp_ledger`, the task functions, `habits`, `habit_checkins`, `daily_checkins`, `weekly_reviews`, `plan_adjustments` and `notification_preferences` and the coach tables are implemented locally too. The detailed plan for the rest is in [BACKEND_PLAN.md](BACKEND_PLAN.md).

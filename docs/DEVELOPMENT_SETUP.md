@@ -85,6 +85,13 @@ npm run db:types               # regenerate src/lib/supabase/database.types.ts a
 
 Plain `http` is accepted only in development builds; production builds require `https`.
 
+**Testing password-reset and confirmation emails on a phone over Wi-Fi (Expo Go).** Local emails build their links from the Auth service's own address, which is `127.0.0.1` by default and cannot be opened from a phone. Two local-only changes make it work. Do **not** commit either: they contain your PC's private address.
+
+1. In `supabase/config.toml`, under `[auth]`, set `external_url = "http://<your PC's LAN IP>:54321/auth/v1"` and restart the stack (`npx supabase stop`, then `npx supabase start`). Email links then point at that address. Read them in Mailpit (`http://<your PC's LAN IP>:54324`) on the phone.
+2. Auth refuses to redirect to a URL whose host is a bare IP address, even with `exp://**` in `additional_redirect_urls`, and falls back to the app scheme (`aicoach://`), which Expo Go cannot open. Give the Expo URL a host name instead: start Expo with `REACT_NATIVE_PACKAGER_HOSTNAME=<your PC's LAN IP>.nip.io` (PowerShell: `$env:REACT_NATIVE_PACKAGER_HOSTNAME="<your PC's LAN IP>.nip.io"; npx expo start -c --port 8082`). The phone must be able to resolve that name (it needs normal internet DNS). The redirect then becomes `exp://<your PC's LAN IP>.nip.io:8082/--/reset-password`, which the existing `exp://**` entry accepts.
+
+Never put a recovery or confirmation link in a chat, an issue or a log: it carries a one-time token.
+
 ## 5. Run the tests and quality checks
 
 | Command                  | What it checks                                                                                                                   | Needs Docker/Supabase |

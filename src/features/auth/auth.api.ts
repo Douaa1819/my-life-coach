@@ -60,7 +60,7 @@ export async function requestPasswordReset({ email }: ForgotPasswordInput) {
   if (error) throwUnlessEnumerationSafe(error);
 }
 
-export async function updatePassword({ password }: ResetPasswordInput) {
+export async function updatePassword({ password }: Pick<ResetPasswordInput, 'password'>) {
   const { error } = await getSupabaseClient().auth.updateUser({ password });
   if (error) throw error;
 }

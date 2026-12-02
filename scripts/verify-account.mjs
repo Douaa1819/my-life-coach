@@ -105,6 +105,13 @@ try {
     if (checkin.error) throw checkin.error;
   }
 
+  // Preferences saved on the account must travel with the export.
+  const prefs = await alice.client
+    .from('profiles')
+    .update({ appearance: 'dark', language: 'ar', avatar: 'pebble_girl' })
+    .eq('id', alice.id);
+  if (prefs.error) throw prefs.error;
+
   // Export ----------------------------------------------------------------------------------
   let r = await call('export-my-data', null);
   check('export without a token is refused', r.status === 401, `status ${r.status}`);
@@ -128,6 +135,18 @@ try {
     !/encrypted_password|refresh_token|access_token|service_role/i.test(text),
   );
   check('it has every section', Object.keys(r.json?.data ?? {}).length === 18);
+  const exportedProfile = r.json?.data?.profile?.[0];
+  check(
+    'it includes her appearance, language and avatar',
+    exportedProfile?.appearance === 'dark' &&
+      exportedProfile?.language === 'ar' &&
+      exportedProfile?.avatar === 'pebble_girl',
+    JSON.stringify({
+      appearance: exportedProfile?.appearance,
+      language: exportedProfile?.language,
+      avatar: exportedProfile?.avatar,
+    }),
+  );
 
   r = await call('export-my-data', alice);
   check(

@@ -627,29 +627,38 @@ export type Database = {
       };
       profiles: {
         Row: {
+          appearance: string;
+          avatar: string;
           avatar_url: string | null;
           created_at: string;
           display_name: string;
           id: string;
+          language: string | null;
           onboarding_completed: boolean;
           timezone: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          appearance?: string;
+          avatar?: string;
           avatar_url?: string | null;
           created_at?: string;
           display_name: string;
           id: string;
+          language?: string | null;
           onboarding_completed?: boolean;
           timezone?: string;
           updated_at?: string;
         };
         Update: {
+          appearance?: string;
+          avatar?: string;
           avatar_url?: string | null;
           created_at?: string;
           display_name?: string;
           id?: string;
+          language?: string | null;
           onboarding_completed?: boolean;
           timezone?: string;
           updated_at?: string;
