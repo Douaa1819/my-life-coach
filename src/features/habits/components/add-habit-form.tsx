@@ -57,7 +57,7 @@ export function AddHabitForm({
   function submit() {
     const parsedTitle = habitTitleSchema.safeParse(title);
     if (!parsedTitle.success) {
-      setError(parsedTitle.error.issues[0]?.message ?? 'Give the habit a name.');
+      setError(parsedTitle.error.issues[0]?.message ?? 'Give the routine a name.');
       return;
     }
     if (cadence === 'custom' && days.length === 0) {
@@ -78,7 +78,7 @@ export function AddHabitForm({
   return (
     <View style={styles.form}>
       <TextField
-        label="What is the habit?"
+        label="What is the routine?"
         value={title}
         onChangeText={(value) => {
           setTitle(value);
@@ -160,7 +160,7 @@ export function AddHabitForm({
       )}
       {errorMessage && <InlineMessage tone="danger" message={errorMessage} />}
       <View style={styles.actions}>
-        <Button label="Add habit" onPress={submit} loading={saving} />
+        <Button label="Add routine" onPress={submit} loading={saving} />
         <Button label="Cancel" variant="ghost" onPress={onCancel} disabled={saving} />
       </View>
     </View>

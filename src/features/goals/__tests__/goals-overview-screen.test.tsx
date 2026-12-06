@@ -39,7 +39,7 @@ describe('GoalsOverviewScreen', () => {
 
   test('lists active goals grouped by horizon', async () => {
     await renderWithProviders(<GoalsOverviewScreen />);
-    expect(screen.getByRole('heading', { name: 'Goals' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'My goals' })).toBeOnTheScreen();
     expect(screen.getByText('Run a 10 km race')).toBeOnTheScreen();
     expect(screen.getAllByText('6 months').length).toBeGreaterThan(0);
   });
@@ -51,6 +51,13 @@ describe('GoalsOverviewScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/goal/new');
     await user.press(screen.getByRole('button', { name: 'Run a 10 km race' }));
     expect(mockPush).toHaveBeenCalledWith('/goal/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+  });
+
+  test('routines open from My goals, since they are not a tab', async () => {
+    const user = userEvent.setup();
+    await renderWithProviders(<GoalsOverviewScreen />);
+    await user.press(screen.getByRole('button', { name: 'Your routines' }));
+    expect(mockPush).toHaveBeenCalledWith('/habits');
   });
 
   test('shows an empty state', async () => {

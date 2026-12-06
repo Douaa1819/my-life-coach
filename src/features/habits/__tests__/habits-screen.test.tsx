@@ -66,10 +66,10 @@ beforeEach(() => {
 });
 
 describe('HabitsScreen', () => {
-  test('with no habits it invites the first one, with no made-up data', async () => {
+  test('with no routines it invites the first one, with no made-up data', async () => {
     await renderWithProviders(<HabitsScreen />);
     expect(screen.getByText('Small routines add up.')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add your first habit' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add your first routine' })).toBeOnTheScreen();
     expect(screen.queryByText(/in a row/)).toBeNull();
   });
 
@@ -79,7 +79,7 @@ describe('HabitsScreen', () => {
     expect(screen.getByText('Read for ten minutes')).toBeOnTheScreen();
     expect(screen.getByText('Every day')).toBeOnTheScreen();
     expect(screen.getByText('3 days in a row')).toBeOnTheScreen();
-    expect(screen.getByText('Level 1 · 45 XP')).toBeOnTheScreen();
+    expect(screen.queryByText(/XP/)).toBeNull();
   });
 
   test('checking in asks the server; an already-checked habit can be unchecked', async () => {
@@ -122,12 +122,12 @@ describe('HabitsScreen', () => {
 
   test('adds a weekly habit with rest days', async () => {
     await renderWithProviders(<HabitsScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Add your first habit' }));
-    await fireEvent.changeText(screen.getByLabelText('What is the habit?'), 'Swim');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add your first routine' }));
+    await fireEvent.changeText(screen.getByLabelText('What is the routine?'), 'Swim');
     await fireEvent.press(screen.getByRole('radio', { name: 'A few times a week' }));
     await fireEvent.press(screen.getByRole('radio', { name: '4' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Two' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add routine' }));
     expect(mockCreate).toHaveBeenCalledWith(
       {
         title: 'Swim',
@@ -143,16 +143,16 @@ describe('HabitsScreen', () => {
 
   test('a custom habit needs at least one day', async () => {
     await renderWithProviders(<HabitsScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Add your first habit' }));
-    await fireEvent.changeText(screen.getByLabelText('What is the habit?'), 'Gym');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add your first routine' }));
+    await fireEvent.changeText(screen.getByLabelText('What is the routine?'), 'Gym');
     await fireEvent.press(screen.getByRole('radio', { name: 'Pick days' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add routine' }));
     expect(screen.getByText('Pick at least one day.')).toBeOnTheScreen();
     expect(mockCreate).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Mon' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Wed' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Add habit' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add routine' }));
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({ cadence: 'custom', daysOfWeek: [1, 3] }),
       expect.any(Object),

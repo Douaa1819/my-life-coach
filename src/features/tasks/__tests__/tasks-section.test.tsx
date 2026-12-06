@@ -78,7 +78,7 @@ describe('TasksSection', () => {
     expect(mockComplete).toHaveBeenCalledWith('task-1');
   });
 
-  test('a completed step shows the XP the server awarded, and level and total', async () => {
+  test('a completed step keeps XP out of Today: no level pill, no points in the caption', async () => {
     mockXp = { data: { totalXp: 230, level: 2 } };
     mockTasks = {
       data: [
@@ -91,8 +91,9 @@ describe('TasksSection', () => {
       isError: false,
     };
     await renderSection();
-    expect(screen.getByText('10 min · Steady · +20 XP')).toBeOnTheScreen();
-    expect(screen.getByText('Level 2 · 230 XP')).toBeOnTheScreen();
+    expect(screen.getByText('10 min · Steady')).toBeOnTheScreen();
+    expect(screen.queryByText(/XP/)).toBeNull();
+    expect(screen.queryByText(/Level/)).toBeNull();
   });
 
   test('a recent completion can be undone', async () => {

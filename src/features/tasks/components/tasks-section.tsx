@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  AnimatedCheck,
-  Button,
-  Card,
-  Chip,
-  InlineMessage,
-  SectionHeader,
-  Text,
-} from '@/components/ui';
+import { AnimatedCheck, Button, Card, InlineMessage, SectionHeader, Text } from '@/components/ui';
 import { fontFamilies, radius, spacing, useTheme } from '@/design';
 import { type Goal } from '@/features/goals/goal.schema';
 
@@ -21,7 +13,6 @@ import {
   useSkipTask,
   useTasks,
   useUndoTask,
-  useXpTotals,
 } from '../use-tasks';
 import { AddTaskForm } from './add-task-form';
 
@@ -42,10 +33,7 @@ function canUndo(task: Task, now: number) {
 function caption(task: Task) {
   const effort = taskEffortLabels[task.effort as TaskEffort] ?? 'Steady';
   if (task.status === 'skipped') return 'Skipped. No pressure.';
-  const base = `${task.durationMinutes} min · ${effort}`;
-  return task.status === 'completed' && task.xpAwarded > 0
-    ? `${base} · +${task.xpAwarded} XP`
-    : base;
+  return `${task.durationMinutes} min · ${effort}`;
 }
 
 /**
@@ -55,7 +43,6 @@ function caption(task: Task) {
 export function TasksSection({ taskDate, goals, now: fixedNow }: TasksSectionProps) {
   const { colors } = useTheme();
   const tasks = useTasks(taskDate);
-  const xp = useXpTotals();
   const create = useCreateTask();
   const complete = useCompleteTask(taskDate);
   const undo = useUndoTask();
@@ -74,7 +61,6 @@ export function TasksSection({ taskDate, goals, now: fixedNow }: TasksSectionPro
 
   const list = tasks.data ?? [];
   const failed = complete.isError || undo.isError || skip.isError || remove.isError;
-  const totalXp = xp.data?.totalXp ?? 0;
 
   const form = (
     <Card tone="muted">
@@ -102,9 +88,6 @@ export function TasksSection({ taskDate, goals, now: fixedNow }: TasksSectionPro
         <View style={styles.headerTitle}>
           <SectionHeader title="Today's plan" />
         </View>
-        {totalXp > 0 && xp.data && (
-          <Chip tone="success" label={`Level ${xp.data.level} · ${totalXp} XP`} />
-        )}
       </View>
 
       {tasks.isError ? (
