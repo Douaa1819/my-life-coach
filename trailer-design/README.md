@@ -1,19 +1,9 @@
-# Launch trailer exploration
+# Launch campaign
 
-Design exploration only. Nothing in the app, backend, database, auth, dependencies or existing files was changed.
+Open `campaign/index.html` in a browser. It is a campaign presentation, not a video: the launch film as six boards, three short social teasers, the product introduction, a feature showcase, the companion, a coming-soon poster and link preview, and the visual identity.
 
-Open **`index.html`** in a browser (no build step; Google Fonts load online, with fallbacks offline).
+Direction: "Big goals, small days" (hero), "Not sure yet." (opening), the companion in a supporting role. Tagline: "Start where you are."
 
-It contains:
+Phone screens tagged "Real screen" are screenshots of the app, copied to `campaign/assets/`. Anything tagged "Concept · not built yet" (the guided question, the milestone plan) does not exist in the app. There is no waitlist, email collection or launch date.
 
-1. What the app really does today (from README, status audit, screenshots, design tokens, Pebble component).
-2. An **animated 42 s prototype** of the recommended concept ("Untangled"): scrubber, 16:9 / 9:16, 15 s and 10 s cuts, three character modes, VO subtitles, optional placeholder sound sketch.
-3. Three trailer concepts (A Untangled, B Someday to Today, C The Long Way) with sketch key frames and a scorecard.
-4. Recommendation and reasons.
-5. Three character directions (single redesigned character, family of three, no mascot), side-by-side. **No decision made.**
-6. Full storyboard (8 scenes) with camera, animation, text, VO, sound and interface notes.
-7. VO and on-screen text, art direction ("Dawn" palette, Fraunces + Nunito), 15 s / 10 s cuts, guardrails, open decisions.
-
-Every scene is labelled **REAL APP UI** (recreated from real screens and copy), **ASPIRATIONAL** (the guided goal conversation, G3, is not built) or **MOTION GRAPHIC**.
-
-Test hooks: `index.html?t=22&ar=port&char=family&cut=c15` opens the player at a time, format, companion and cut.
+`v2/index.html` is the earlier, simpler film page, kept for comparison.
