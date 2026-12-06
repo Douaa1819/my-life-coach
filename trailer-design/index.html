@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Personal Coach — Launch Trailer Exploration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E1A3A; --plum:#17132E; --violet:#6B5BE0; --violet-d:#4B3FB5; --lav:#EDE9FF;
+  --coral:#FF8A6B; --gold:#FFC857; --sage:#7FD1AE; --cream:#FFF6EA; --sand:#FFE9D3;
+  --muted:#6C668A; --line:#E7DFF3;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif; --sans:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#FFF9F1;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.15;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(38px,6vw,68px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+h3{font-size:22px;font-weight:700}
+h4{font-family:var(--sans);font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--violet-d);font-weight:800;margin-bottom:.4em}
+p{margin:0 0 1em}
+a{color:var(--violet-d)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+.lede{font-size:20px;color:#3d3860;max-width:760px}
+.kicker{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:var(--coral)}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(255,249,241,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:18px;overflow-x:auto;padding-top:12px;padding-bottom:12px;white-space:nowrap}
+nav.top a{text-decoration:none;font-weight:700;font-size:14px;color:var(--muted)}
+nav.top a:hover{color:var(--violet-d)}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,#E9E2FF 0,transparent 60%),radial-gradient(900px 400px at 0% 100%,#FFE3CF 0,transparent 60%);padding:84px 0 64px}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.pill.real{background:#E3F4EC;color:#1E7A5C}
+.pill.asp{background:#FBF0DE;color:#8A5A12}
+.pill.mg{background:var(--lav);color:var(--violet-d)}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px}
+.card.tint{background:var(--lav);border-color:#DDD5FA}
+.card.rec{border:2px solid var(--violet);box-shadow:0 10px 40px rgba(107,91,224,.15)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tbl{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:18px}
+ul{padding-left:1.1em;margin:.3em 0 1em}
+li{margin:.25em 0}
+small,.small{font-size:14px;color:var(--muted)}
+.callout{background:#FBF0DE;border:1px solid #F1DDB4;border-radius:16px;padding:16px 20px;color:#6B470D;font-size:15px}
+.callout b{color:#5A3A08}
+
+/* ---------- PLAYER ---------- */
+.player{background:#120F26;border-radius:28px;padding:20px;color:#fff}
+.stagebox{display:flex;justify-content:center;background:#0B0919;border-radius:18px;padding:14px;min-height:200px}
+.stage{position:relative;overflow:hidden;container-type:size;border-radius:12px;background:#17132E;color:#F7F2FF;isolation:isolate}
+.stage.land{width:100%;max-width:980px;aspect-ratio:16/9}
+.stage.port{height:640px;aspect-ratio:9/16}
+.stage .layer{position:absolute;inset:0}
+.stage .bg{position:absolute;inset:0}
+.stage svg#art{position:absolute;inset:0;width:100%;height:100%}
+.word{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--serif);font-style:italic;font-weight:500;font-size:3.6cqmin;padding:.45em .95em;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#F4EEFF;will-change:transform,opacity}
+.ontext{position:absolute;left:0;right:0;top:9%;text-align:center;padding:0 8%;font-family:var(--serif);font-weight:700;font-size:7.4cqmin;line-height:1.1;letter-spacing:-.02em;pointer-events:none;text-shadow:0 2px 20px rgba(0,0,0,.08)}
+.stage.side .ontext{top:15%;transform:none;text-align:left;font-size:5.6cqmin;padding:0 5%;right:50%}
+.stage.port.side .ontext{right:0;text-align:center;top:3.5%;font-size:5.6cqmin}
+.vo{position:absolute;left:0;right:0;bottom:3.2%;text-align:center;font-size:2.7cqmin;font-weight:700;letter-spacing:.01em;padding:0 10%;pointer-events:none}
+.vo span{display:inline-block;background:rgba(10,8,25,.55);color:#fff;padding:.35em .9em;border-radius:99px;backdrop-filter:blur(4px)}
+.tag{position:absolute;left:3%;top:4%;font-size:2.1cqmin;font-weight:800;letter-spacing:.05em;padding:.4em .9em;border-radius:99px;transition:opacity .3s}
+.lockup{position:absolute;left:0;right:0;top:58%;text-align:center;padding:0 8%;pointer-events:none}
+.lockup .wm{font-family:var(--serif);font-weight:700;font-size:8.2cqmin;letter-spacing:-.025em;color:var(--plum)}
+.lockup .tl{font-size:2.9cqmin;font-weight:700;color:#4a4270;max-width:62%;margin:1.2cqmin auto 0}
+.lockup .sm{font-family:var(--serif);font-style:italic;font-size:3.6cqmin;color:var(--violet-d);margin-top:2cqmin}
+.lockup .ph{display:inline-block;margin-top:2.2cqmin;border:1.5px dashed rgba(75,63,181,.4);color:rgba(75,63,181,.7);border-radius:99px;padding:.3em 1em;font-size:2cqmin;font-weight:700}
+.stage.port .lockup{top:56%}.stage.port .lockup .tl{max-width:86%}
+/* phone */
+.phone{position:absolute;container-type:inline-size;aspect-ratio:9/19;background:#fff;border-radius:7cqmin;border:.9cqmin solid #1d1838;box-shadow:0 3cqmin 7cqmin rgba(20,10,60,.35);overflow:hidden;color:var(--ink);font-family:var(--sans);will-change:transform}
+.stage.land .phone{height:82cqh;left:67%;top:9%;transform-origin:50% 50%}
+.stage.port .phone{height:50cqh;left:50%;margin-left:calc(-50cqh*9/38);bottom:3%}
+.phone .scr{position:absolute;inset:0;background:#F8F7FC;opacity:0;transition:none}
+.phone .abs{position:absolute;left:0;right:0}
+.p-h1{font-weight:800;font-size:8.2cqw;line-height:1.1;letter-spacing:-.02em}
+.p-lab{font-weight:800;font-size:3.5cqw;letter-spacing:.08em;text-transform:uppercase;color:#4B3FB5}
+.p-lab.g{color:#6E6A85}
+.p-card{position:absolute;left:5%;right:5%;border-radius:5.5cqw;background:#fff;border:1px solid #EAE7F3;padding:4cqw}
+.p-card.f{background:#F0EDFF;border-color:#E3DEFA}
+.p-btn{display:flex;align-items:center;justify-content:center;gap:2cqw;background:#5B4BC4;color:#fff;font-weight:800;font-size:4.6cqw;border-radius:99px;padding:2.8cqw 0;box-shadow:0 1.2cqw 0 #3E3291}
+.p-sub{font-size:3.7cqw;color:#4B3FB5;font-weight:600}
+.p-t{font-weight:800;font-size:4.8cqw}
+.p-meta{font-size:3.6cqw;font-weight:700;color:#238B69}
+.p-meta.n{color:#6E6A85}
+.p-chip{position:absolute;right:5%;font-weight:800;font-size:3.5cqw;background:#E3F4EC;color:#1E7A5C;border-radius:99px;padding:1.2cqw 3cqw}
+.p-circle{position:absolute;left:4cqw;width:8.4cqw;height:8.4cqw;border-radius:50%;border:.7cqw solid #8F8AA6;background:#fff;display:flex;align-items:center;justify-content:center}
+.p-circle svg{width:60%;height:60%;opacity:0}
+.p-nav{position:absolute;left:0;right:0;bottom:0;height:11%;background:#fff;border-top:1px solid #EAE7F3;display:flex;justify-content:space-around;align-items:center;padding:0 1cqw}
+.p-nav div{display:flex;flex-direction:column;align-items:center;font-size:2.8cqw;font-weight:800;color:#6E6A85;padding:1.4cqw 2.4cqw;border-radius:4cqw;gap:.6cqw}
+.p-nav div.on{background:#F0EDFF;color:#4B3FB5}
+.p-nav svg{width:5.6cqw;height:5.6cqw}
+.bub{position:absolute;border-radius:5cqw;padding:3.2cqw 4cqw;font-size:4.4cqw;font-weight:600;line-height:1.35}
+.bub.me{background:#F0EDFF;color:#242238;right:5%;border-top-right-radius:1.6cqw}
+.bub.co{background:#F0EDFF;color:#3E3291;left:19%;right:6%;border-top-left-radius:1.6cqw}
+.av{position:absolute;left:5%;width:9cqw;height:7cqw;border-radius:3cqw 3cqw 2cqw 2cqw;background:linear-gradient(#8E7CF5,#6B5BE0)}
+.av:before,.av:after{content:"";position:absolute;top:2.4cqw;width:1.2cqw;height:1.6cqw;border-radius:50%;background:#242238}.av:before{left:2.2cqw}.av:after{right:2.2cqw}
+.p-btn2{display:inline-block;font-weight:800;font-size:4.2cqw;color:#3E3291;background:#F0EDFF;border-radius:99px;padding:2.6cqw 5cqw}
+.p-btn2.added{background:#E3F4EC;color:#1E7A5C}
+.tap{position:absolute;width:11cqw;height:11cqw;margin:-5.5cqw 0 0 -5.5cqw;border-radius:50%;background:rgba(91,75,196,.28);border:.6cqw solid rgba(91,75,196,.6);opacity:0;pointer-events:none}
+.dots span{display:inline-block;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#8F8AA6;margin-right:1.4cqw}
+.xp{position:absolute;font-weight:800;font-size:4.4cqw;color:#1E7A5C;opacity:0}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}
+.btn{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:99px;padding:10px 18px;background:var(--violet);color:#fff;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff}
+.btn.sel{background:var(--gold);color:#241a00}
+.btn:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grp{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B9B0E6;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--gold)}
+.timeline{display:flex;gap:3px;margin-top:12px}
+.timeline button{flex:1 1 auto;font:inherit;font-size:11px;font-weight:800;color:#C9C1F2;background:rgba(255,255,255,.07);border:0;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.timeline button.on{background:var(--gold);color:#241a00}
+.timecode{font-variant-numeric:tabular-nums;font-weight:800;color:#fff;min-width:92px}
+
+/* storyboard & frames */
+.frame{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.frame svg{display:block;width:100%;height:auto}
+.frame figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+figure{margin:0}
+.scene{display:grid;grid-template-columns:150px 1fr;gap:20px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:14px}
+.scene .no{font-family:var(--serif);font-weight:700;font-size:44px;line-height:1;color:var(--violet)}
+.scene .tm{font-weight:800;color:var(--muted);font-size:14px}
+.scene dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0;font-size:15px}
+.scene dt{font-weight:800;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--violet-d);padding-top:2px}
+.scene dd{margin:0}
+@media(max-width:720px){.scene{grid-template-columns:1fr}.scene dl{grid-template-columns:1fr}.scene dt{margin-top:6px}}
+.sw{display:flex;gap:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px}
+.sw div{flex:1;min-width:0;padding:54px 10px 12px;font-size:12px;font-weight:800;line-height:1.3}
+.sw span{display:block;font-weight:600;opacity:.8}
+.chars svg{width:100%;height:auto;display:block}
+.charpanel{background:linear-gradient(180deg,#F6F2FF,#FFF1E6);border-radius:18px;padding:12px}
+.score{display:inline-block;min-width:26px;text-align:center;border-radius:8px;background:var(--lav);font-weight:800;color:var(--violet-d);padding:1px 6px}
+footer{padding:48px 0 80px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a href="#brief">Brief</a><a href="#reality">What exists today</a><a href="#prototype">▶ Trailer prototype</a><a href="#concepts">3 concepts</a><a href="#recommend">Recommendation</a><a href="#characters">Characters</a><a href="#storyboard">Storyboard</a><a href="#script">Script</a><a href="#art">Art direction</a><a href="#cutdowns">15 / 10 s cuts</a><a href="#guardrails">Guardrails</a><a href="#next">Decisions</a>
+</div></nav>
+
+<header class="hero" id="brief"><div class="wrap">
+  <div class="kicker">Exploration phase · nothing here is final</div>
+  <h1>Launch trailer exploration<br>for AI Personal Coach</h1>
+  <p class="lede">A friendly companion for people who know they want <em>something</em> to change but don’t know where to begin. This document compares three trailer concepts, three character directions, and lets you <strong>watch</strong> the recommended concept as a working animated prototype.</p>
+  <div class="grid g3" style="margin-top:28px">
+    <div class="card"><h4>Central promise</h4><p style="font-family:var(--serif);font-size:21px;margin:0">“Tell us what you want to improve. We’ll help you figure out where to start, what to do next, and how to keep going.”</p></div>
+    <div class="card"><h4>The viewer should feel</h4><ul><li>“This app understands me.”</li><li>“I don’t need to have everything figured out.”</li><li>“I can start small.”</li><li>“I want to try this.”</li></ul></div>
+    <div class="card"><h4>How to read this page</h4><p style="margin:0">Press play in the prototype first. Then read the concepts, the character comparison and the storyboard. Every scene is labelled <span class="pill real">REAL APP UI</span> <span class="pill asp">ASPIRATIONAL</span> or <span class="pill mg">MOTION GRAPHIC</span>.</p></div>
+  </div>
+</div></header>
+
+<section id="reality"><div class="wrap">
+  <div class="kicker">Step 1 · Inspection</div>
+  <h2>What the app really is today</h2>
+  <p class="lede">I read the README, the status audit, the design tokens, the Pebble component and the screenshots in <code>docs/screenshots</code>. The trailer must never show something that doesn’t exist as if it did.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Real and demonstrable (locally)</h3>
+      <ul>
+        <li><b>Today</b>: your focus goal, a short daily plan, tick a step, <i>+20 XP</i>, “Level 2 · 120 XP”.</li>
+        <li><b>Goals</b>: create, edit, detail, goal-reached celebration.</li>
+        <li><b>Habits</b> with tolerant streaks (“Skipped. No pressure.”).</li>
+        <li><b>Mood check-in</b> with eight Pebble expressions and a <b>weekly review</b>.</li>
+        <li><b>Coach</b> chat with suggested steps (“Add to today” / “Not now”). Privacy is off by default.</li>
+        <li>Light/dark design system (“Soft Purple Playful Minimalism”), Nunito type, Pebble the purple stone-seed mascot.</li>
+      </ul>
+      <p class="small">Caveat from the repo itself: never run on a real device, Gemini never called for real, nothing hosted. Trailer footage will need a real-device capture against a real backend.</p>
+    </div>
+    <div class="card"><h3>Planned — must stay “aspirational”</h3>
+      <ul>
+        <li><b>Guided goal conversation</b> (“Discover yourself”, one question at a time): database + function exist, <b>screens not started</b>.</li>
+        <li>Milestone / plan ladder screens, progress screen, XP & rewards screen, monthly reports.</li>
+        <li>Pebble avatars, theme setting, multilingual support.</li>
+        <li>Store availability, hosted backend, real AI in use by real people.</li>
+      </ul>
+      <p class="small">In the prototype, only scene 4 (the guided question) is aspirational. Scenes 6 and 7 are recreated from the real Today and Coach screens, using real copy.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="prototype"><div class="wrap">
+  <div class="kicker">Step 2 · See it</div>
+  <h2>Animated prototype: “Untangled” (recommended concept)</h2>
+  <p class="lede">A 42-second sketch you can scrub, switch to vertical, cut down to 15 s / 10 s, and re-cast with each of the three character directions. Music is a placeholder sound sketch (toggle “Sound”), not final audio.</p>
+  <div class="player" id="player">
+    <div class="stagebox"><div class="stage land" id="stage">
+      <div class="bg" id="bg"></div>
+      <div class="layer" id="words"></div>
+      <svg id="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <linearGradient id="gPebble" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A8BFA"/><stop offset="1" stop-color="#6B5BE0"/></linearGradient>
+          <linearGradient id="gSprout" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB08F"/><stop offset="1" stop-color="#FF7F5E"/></linearGradient>
+          <linearGradient id="gMoss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5E4C6"/><stop offset="1" stop-color="#5FBF96"/></linearGradient>
+        </defs>
+        <g id="artg">
+          <path id="thread" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="stones"></g>
+          <g id="mark" opacity="0"><path id="markpath" fill="none" stroke-linecap="round"/></g>
+          <g id="char"></g>
+        </g>
+      </svg>
+      <div class="phone" id="phone">
+        <!-- Screen Q: aspirational guided question -->
+        <div class="scr" id="scrQ">
+          <div class="abs" style="top:6%;padding:0 6%"><div class="p-lab g">One question at a time</div></div>
+          <div class="av" style="top:14%"></div>
+          <div class="bub co" style="top:13%">What would you like to feel different about, a few months from now?</div>
+          <div class="bub me" id="qans" style="top:40%;min-width:30%"><span id="qtxt"></span><span id="qcur" style="opacity:.5">|</span></div>
+          <div class="abs dots" id="qdots" style="top:55%;padding:0 6% 0 19%;opacity:0"><span></span><span></span><span></span></div>
+          <div class="abs" style="bottom:8%;text-align:center;font-size:4cqw;font-weight:700;color:#4B3FB5">Skip this question</div>
+        </div>
+        <!-- Screen T: real Today (recreated) -->
+        <div class="scr" id="scrT">
+          <div class="abs" style="top:5%;padding:0 5%"><div class="p-lab g">Saturday morning</div><div class="p-h1">Good morning, Sam</div></div>
+          <div class="abs" style="top:21%;padding:0 5%"><div class="p-lab">Your focus</div></div>
+          <div class="p-card f" style="top:25.5%">
+            <div class="p-t" style="font-size:6cqw;font-family:var(--sans)">Run a 10k by spring</div>
+            <div class="p-sub" style="margin:1cqw 0 2.4cqw">Health &amp; fitness · 6 months</div>
+            <div class="p-btn">Talk it through</div>
+          </div>
+          <div class="abs" style="top:52.5%;padding:0 5%"><div class="p-h1" style="font-size:6cqw">Today’s plan</div></div>
+          <div class="p-chip" id="xpchip" style="top:52.5%">Level 2 · 120 XP</div>
+          <div class="p-card" style="top:59%;height:12.5%;padding-left:17cqw"><div class="p-t">Stretch for five minutes</div><div class="p-meta" style="margin-top:.6cqw">5 min · Easy · +20 XP</div></div>
+          <div class="p-circle" id="chk" style="top:61.8%;left:9%;display:none"></div><div class="p-circle" style="top:76.8%;left:9%"></div>
+          <div class="p-card" style="top:74%;height:12.5%;padding-left:17cqw"><div class="p-t">Drink a glass of water</div><div class="p-meta n" style="margin-top:.6cqw">5 min · Easy</div></div>
+          <div class="xp" id="xpfloat" style="top:61%;right:9%">+20 XP</div>
+          <div class="tap" id="tapT"></div>
+          <div class="p-nav"><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>Goals</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a5 5 0 015-5h10M16 1l3 3-3 3M20 15a5 5 0 01-5 5H5M8 23l-3-3 3-3"/></svg>Habits</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Coach</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Profile</div></div>
+        </div>
+        <!-- Screen C: real Coach (recreated) -->
+        <div class="scr" id="scrC">
+          <div class="abs" style="top:5%;padding:0 5%"><div class="p-h1">Coach</div></div>
+          <div class="bub me" style="top:15%">I am feeling unmotivated today</div>
+          <div class="av" style="top:27%"></div>
+          <div class="bub co" style="top:26%">A short walk could help you feel lighter. Want to try ten minutes?</div>
+          <div class="abs" style="top:46%;padding:0 5%"><div class="p-h1" style="font-size:6cqw">Ideas for today</div></div>
+          <div class="p-card" style="top:53%;height:30%">
+            <div class="p-t">Walk for ten minutes</div><div class="p-meta n" style="margin:.8cqw 0 3cqw">10 min · Easy</div>
+            <span class="p-btn2" id="addbtn">Add to today</span> <span style="font-weight:800;font-size:4.2cqw;color:#4B3FB5;margin-left:4cqw" id="notnow">Not now</span>
+          </div>
+          <div class="tap" id="tapC"></div>
+          <div class="p-nav"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>Goals</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a5 5 0 015-5h10M16 1l3 3-3 3M20 15a5 5 0 01-5 5H5M8 23l-3-3 3-3"/></svg>Habits</div><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Coach</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Profile</div></div>
+        </div>
+      </div>
+      <div class="ontext" id="ontext"></div>
+      <div class="lockup" id="lockup"><div class="wm">AI Personal Coach</div><div class="tl">Tell us what you want to improve. We’ll help you figure out where to start.</div><div class="sm">Start small. Keep going.</div><div class="ph">store badges added at launch</div></div>
+      <div class="vo" id="vo"></div>
+      <div class="tag" id="tag"></div>
+    </div></div>
+
+    <div class="controls">
+      <button class="btn" id="play">▶ Play</button>
+      <button class="btn ghost" id="restart">⟲ Restart</button>
+      <span class="timecode" id="tc">0:00 / 0:42</span>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline">
+    </div>
+    <div class="timeline" id="tl"></div>
+    <div class="controls" style="gap:14px 26px">
+      <div class="grp">Cut <button class="btn ghost sel" data-cut="full">42 s</button><button class="btn ghost" data-cut="c15">15 s</button><button class="btn ghost" data-cut="c10">10 s</button></div>
+      <div class="grp">Format <button class="btn ghost sel" data-ar="land">16:9</button><button class="btn ghost" data-ar="port">9:16</button></div>
+      <div class="grp">Companion <button class="btn ghost sel" data-char="single">1 · Single</button><button class="btn ghost" data-char="family">2 · Family</button><button class="btn ghost" data-char="dot">3 · No mascot</button></div>
+      <div class="grp">Options <button class="btn ghost sel" id="voBtn">Subtitles</button><button class="btn ghost" id="sndBtn">Sound sketch</button></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:14px">Phone screens recreate the app’s real Today and Coach layouts with copy taken from the real screenshots; they are redrawn in HTML for this sketch, not captured footage. The top-left tag on stage tells you the status of what you’re looking at.</p>
+</div></section>
+
+<section id="concepts"><div class="wrap">
+  <div class="kicker">Step 3 · Three creative approaches</div>
+  <h2>Three trailer concepts</h2>
+  <p class="lede">Same promise, three different ways to make someone feel it. Key frames below are quick sketches, not final art.</p>
+  <div class="grid" id="conceptCards"></div>
+</div></section>
+
+<section id="recommend"><div class="wrap">
+  <div class="kicker">Step 4 · Recommendation</div>
+  <h2>I recommend Concept A: “Untangled”</h2>
+  <div class="grid g2">
+    <div class="card rec">
+      <h3>Why</h3>
+      <ol style="padding-left:1.2em;margin:0">
+        <li><b>It shows the feeling, then the product.</b> The tangle <em>is</em> “I don’t know where to start”. The viewer recognises themselves within three seconds, before any UI appears.</li>
+        <li><b>One simple, ownable image.</b> A thread pulled into a line with a first small step on it. It says “clarity” without a single feature list, and doubles as the brand mark and loading animation later.</li>
+        <li><b>Honest by construction.</b> The emotional beats are motion graphics. Only two short UI moments (Today tick, Coach suggestion) need real footage, and both exist already. Only one beat (the guided question) is aspirational, and is labelled.</li>
+        <li><b>Mascot-agnostic.</b> The story works with one character, three, or none. You don’t have to decide on the mascot before approving the trailer; switch the “Companion” buttons to see it.</li>
+        <li><b>Cuts down naturally.</b> The 15 s and 10 s versions are the same three beats (tangle → untangle → first step) without a rewrite.</li>
+        <li><b>Affordable and fast.</b> 2D motion graphics, no 3D or character acting, one thread-simulation reused across every scene.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Scorecard (1–5, my judgement)</h3>
+      <div class="tbl" style="border:0"><table id="score"></table></div>
+      <p class="small" style="margin-top:12px"><b>Risk to watch in A:</b> abstract art can feel “agency-generic”. Mitigation: warm human copy, the real Today and Coach UI, and a companion with personality. <b>What A borrows from B and C:</b> B’s “someday → today” word-play can become the 15 s hook; C’s storybook warmth lives in the companion’s acting.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="characters"><div class="wrap">
+  <div class="kicker">Step 5 · Character direction (not decided)</div>
+  <h2>Three directions for the mascot question</h2>
+  <p class="lede">I did not assume Pebble stays unchanged. All three are drawn below in a shared warm palette so you can compare them fairly. Use the “Companion” buttons in the prototype to see each one inside the same trailer. <b>No final choice is made here.</b></p>
+  <div class="grid g3 chars" id="charCards"></div>
+  <h3 style="margin-top:44px">Side-by-side evaluation</h3>
+  <div class="tbl"><table id="charTable"></table></div>
+  <div class="callout" style="margin-top:20px"><b>How I would decide:</b> show these three treatments of the same trailer to 8–10 people in the target audience (muted, then with sound) and ask three questions: “Who is this app for?”, “Would you trust it with something personal?”, “Draw or describe what you remember.” Direction 2 wins if people remember the trio; Direction 1 if they remember one face; Direction 3 if they remember the line and describe the app as “calm and grown-up”.</div>
+</div></section>
+
+<section id="storyboard"><div class="wrap">
+  <div class="kicker">Step 6 · Storyboard</div>
+  <h2>Recommended concept: full 42-second storyboard</h2>
+  <p class="lede">Eight scenes, one emotional arc: <i>overwhelmed → quiet → asked → clarity → first small step → supported → mark</i>.</p>
+  <div id="sb"></div>
+</div></section>
+
+<section id="script"><div class="wrap">
+  <div class="kicker">Step 7 · Words</div>
+  <h2>Voice-over and on-screen text</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Voice-over (≈ 85 words, 42 s)</h3>
+      <p><b>Voice direction:</b> one warm, unhurried voice, close to the microphone, a little smile; the first half slightly tired, the second half lighter. Never an announcer. Not “AI-sounding”; no robotic filter.</p>
+      <div id="voList"></div>
+    </div>
+    <div class="card"><h3>On-screen text</h3>
+      <p><b>Type:</b> Fraunces Bold, sentence case, a maximum of seven words per card, always full-contrast on its background.</p>
+      <div id="txList"></div>
+      <p class="small" style="margin-top:12px"><b>Tone rules:</b> no “unlock your potential”, no “transform your life”, no “10×”, no streak-shaming. Say “start”, “small”, “next”, “keep going”.</p>
+    </div>
+  </div>
+  <div class="card tint" style="margin-top:20px"><h4>Alternative VO lines to test</h4>
+    <ul style="margin:0"><li>“Nobody has it all figured out. Start with one thing.”</li><li>“Big changes start as small, boring, doable things.”</li><li>“Not sure what you want? That’s a fine place to begin.”</li></ul>
+  </div>
+</div></section>
+
+<section id="art"><div class="wrap">
+  <div class="kicker">Step 8 · Art direction</div>
+  <h2>“Dawn”: a warmer, more premium evolution</h2>
+  <p class="lede">The current app is calm lavender and white, which is trustworthy but quiet. For the trailer, I propose keeping the violet as a thread of continuity, but adding <b>night-to-dawn light</b> as the emotional engine: the film literally starts in a dark, crowded night and ends in warm morning light.</p>
+  <h3>Palette</h3>
+  <div class="sw">
+    <div style="background:#17132E;color:#fff">Night plum<span>#17132E · overwhelmed</span></div>
+    <div style="background:#6B5BE0;color:#fff">Pebble violet<span>#6B5BE0 · brand continuity</span></div>
+    <div style="background:#FF8A6B;color:#2a0f06">Coral spark<span>#FF8A6B · warmth, the first step</span></div>
+    <div style="background:#FFC857;color:#2c2000">Sunrise gold<span>#FFC857 · progress lights</span></div>
+    <div style="background:#7FD1AE;color:#06291c">Sage<span>#7FD1AE · rest, growth</span></div>
+    <div style="background:#FFF6EA;color:#1E1A3A">Cream<span>#FFF6EA · clarity</span></div>
+  </div>
+  <p class="small">Arc rule: scenes 1–4 are dominated by night plum, 5 is the pivot (violet to coral to cream), 6–8 live in cream and gold. Gold is used only for moments of progress, so it keeps its meaning.</p>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card"><h3>Typography</h3>
+      <div style="font-family:var(--serif);font-weight:700;font-size:40px;line-height:1.1">Start small.<br><i style="font-weight:500">Keep going.</i></div>
+      <p style="margin-top:14px"><b>Headlines: Fraunces</b> (soft, warm serif) gives the premium, human, “journal” feel that most AI products lack. <b>UI and small text: Nunito</b>, already the app’s typeface, so the screens look like the product. Check the Fraunces licence (open source, SIL OFL) before final delivery.</p></div>
+    <div class="card"><h3>Shapes and illustration</h3>
+      <ul><li><b>One line is the brand.</b> Everything is built from a single, soft, round-capped stroke: the thread, the path, the logo mark.</li><li><b>Soft, asymmetric forms</b> for characters (stones, seeds, mounds), never perfect circles or robots.</li><li>Flat colour with one gradient and one soft highlight per object. No outlines on characters, no 3D, no glassmorphism, no neon.</li><li>Paper-grain overlay at 4% for warmth in the final grade.</li></ul></div>
+    <div class="card"><h3>Motion language</h3>
+      <ul><li><b>Anxious = fast, tight, jittery.</b> <b>Calm = slow, overlapping, eased.</b> The tempo itself tells the story.</li><li>Spring with 8% overshoot for anything that appears; no bounce for UI taps.</li><li>Camera: slow push-in on tension, lateral track on progress, never shake.</li><li>One “hold” per scene: a 6-frame pause before the key word or tap.</li><li>Honour reduced-motion in any interactive web version of this trailer.</li></ul></div>
+    <div class="card"><h3>Character animation</h3>
+      <ul><li>Acts with <b>posture and eyes</b> only (the app’s own rule for Pebble): lean to encourage, stretch tall to grow, settle low to rest, hop to celebrate.</li><li>Squash and stretch ≤ 12%; blinks every 3–4 s; one micro-delay before reacting, so it feels like listening.</li><li>It never speaks. It never points at the product. It is <i>with</i> the viewer, not selling.</li></ul></div>
+    <div class="card"><h3>Interface presentation</h3>
+      <ul><li>Phone is a <b>quiet frame</b>, no hand model, no reflections, no tilted 3D.</li><li>Show <b>one thing per screen</b>: one question, one plan item, one suggestion. This is also the product promise.</li><li>Use real copy from the app. Keep small “Not now” / “Skip” options visible; they’re the trust signal.</li><li>Real captures only for “real” scenes; clearly separate any design mockups.</li></ul></div>
+    <div class="card"><h3>Backgrounds and atmosphere</h3>
+      <ul><li>Night: a deep plum void with a very faint vignette, floating dust motes that slow down as scene 3 arrives.</li><li>Dawn: soft radial light entering from the lower-left, giving long, gentle shadows to the line.</li><li>No cityscapes, no stock people, no gym or desk clichés.</li></ul></div>
+  </div>
+  <h3 style="margin-top:36px">Reference territories (to collect into a moodboard, not copied)</h3>
+  <div class="grid g3">
+    <div class="card"><b>Warm editorial motion</b><p class="small" style="margin:.3em 0 0">Mindfulness-app launch films and brand-explainer shorts: one idea, serif type, flat shapes, unhurried voice.</p></div>
+    <div class="card"><b>Dusk-to-dawn colour scripts</b><p class="small" style="margin:.3em 0 0">Animated-film colour scripts that use a single sky shift to carry an emotional turn.</p></div>
+    <div class="card"><b>Single-line animation</b><p class="small" style="margin:.3em 0 0">Continuous-line and “thread” title sequences where one stroke becomes everything.</p></div>
+  </div>
+  <p class="small" style="margin-top:12px">The README notes that XP and streaks are inspired by apps like Duolingo but the product must keep its own identity. So the trailer deliberately avoids a loud, cartoon-owl-style mascot voice and bright game-like colour.</p>
+</div></section>
+
+<section id="cutdowns"><div class="wrap">
+  <div class="kicker">Step 9 · Social versions</div>
+  <h2>15-second and 10-second cuts</h2>
+  <p class="lede">Both play in the prototype (Cut buttons). Designed <b>sound-off first</b> with burned-in captions, vertical 9:16 as the primary frame, and the product visible within the first 6 seconds.</p>
+  <div class="grid g2">
+    <div class="card"><h3>15 s (Reels / TikTok / Shorts / ads)</h3>
+      <table><tr><th>Time</th><th>Beat</th><th>Text</th></tr>
+      <tr><td>0–3</td><td>Wishes crowd into a tangle</td><td>“Where do I even start?”</td></tr>
+      <tr><td>3–6</td><td>Thread is pulled into a path</td><td>“Tell us what you want to improve.”</td></tr>
+      <tr><td>6–10</td><td>Real Today screen: tick the first step, +20 XP</td><td>“Start small.”</td></tr>
+      <tr><td>10–15</td><td>Mark + wordmark</td><td>“AI Personal Coach. Start small. Keep going.”</td></tr></table>
+    </div>
+    <div class="card"><h3>10 s (stories, pre-roll, bumpers)</h3>
+      <table><tr><th>Time</th><th>Beat</th><th>Text</th></tr>
+      <tr><td>0–2.5</td><td>Tangle</td><td>“Where do I even start?”</td></tr>
+      <tr><td>2.5–5</td><td>Untangle</td><td>“Tell us what you want to improve.”</td></tr>
+      <tr><td>5–8</td><td>One tap, one first step</td><td>“Start small.”</td></tr>
+      <tr><td>8–10</td><td>Mark + wordmark</td><td>“AI Personal Coach”</td></tr></table>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card tint"><h4>6 s bumper</h4><p style="margin:0">Tangle → one-second untangle → dot lands on the first waypoint. “Start small.” + mark.</p></div>
+    <div class="card tint"><h4>“Someday → Today” hook (from Concept B)</h4><p style="margin:0">A static 5 s loop: the word <i>someday</i> on a sticky note morphs into <i>today</i>. Great as a cover frame and for retargeting.</p></div>
+    <div class="card tint"><h4>Delivery notes</h4><p style="margin:0">Keep captions inside the central safe zone; no UI text smaller than 5% of frame height; export a loopable silent GIF/MP4 of the untangle for the store page.</p></div>
+  </div>
+</div></section>
+
+<section id="guardrails"><div class="wrap">
+  <div class="kicker">Step 10 · Guardrails</div>
+  <h2>Honesty, safety and production prerequisites</h2>
+  <div class="grid g2">
+    <div class="card"><h3>What the trailer may and may not claim</h3>
+      <ul>
+        <li><b>May:</b> help you decide where to start, suggest a small next step, track what you complete, encourage you kindly, let you stay in control.</li>
+        <li><b>May not:</b> promise results (“reach your goals in 30 days”), imply medical, therapy or financial advice, show a streak “broken” or guilt, show features that are not built (plan ladder, progress dashboard, avatars, monthly reports) as live.</li>
+        <li>Show the coach’s suggestions as <i>suggestions</i> (“Add to today” / “Not now”). Never show the AI acting on its own.</li>
+        <li>If the AI is real in the final footage, say so plainly (e.g. a small “AI coach” label); don’t disguise it as a human.</li>
+      </ul></div>
+    <div class="card"><h3>Before anything is final</h3>
+      <ul>
+        <li>The app has never run on a physical device; real UI footage requires a device capture on a hosted or reachable backend (see <code>docs/MOBILE_TESTING.md</code>).</li>
+        <li>The guided goal conversation (G3) has no screens yet. Scene 4 stays a design mockup until it’s built and approved.</li>
+        <li>The Pebble and avatar redesign is unbuilt; any new character must be reconciled with the in-app Pebble before launch.</li>
+        <li>Minimum-age rule, privacy policy and terms are drafts. Don’t run paid ads until reviewed.</li>
+        <li>Licence the music and the typefaces; use no store badges or release dates until they’re true.</li>
+        <li>Give captions and an audio-described version for accessibility; keep flashing and fast cuts out (the tangle pulse stays below 3 Hz).</li>
+      </ul></div>
+  </div>
+</div></section>
+
+<section id="next"><div class="wrap">
+  <div class="kicker">Step 11 · What I need from you</div>
+  <h2>Decisions to make together</h2>
+  <ol>
+    <li><b>Which concept?</b> A (recommended), B or C. Or A with B’s “someday → today” as the social hook.</li>
+    <li><b>Which character direction?</b> Compare the three Companion modes in the player, ideally with real viewer feedback.</li>
+    <li><b>Is a warmer “Dawn” palette acceptable</b> for marketing, even if the app stays lavender for now? (It would likely influence the planned redesign.)</li>
+    <li><b>Voice:</b> male, female or neutral; English first, French version later (the repo already has EN/FR texts for G3).</li>
+    <li><b>Platform priority:</b> social vertical first, or a store-page landscape hero first?</li>
+  </ol>
+  <p class="small">Nothing in the application, backend, database, dependencies or existing files was changed. All of this work lives in the <code>trailer-design/</code> folder.</p>
+</div></section>
+<footer><div class="wrap">AI Personal Coach · launch trailer exploration · working document, not a public asset.</div></footer>
+
+<script>
+/* ====================================================================
+   DATA — single source for the storyboard, captions and cut-downs
+   ==================================================================== */
+const SCENES=[
+ {n:1,s:0,e:4,title:'The noise',prov:'mg',
+  sees:'A deep plum void. Everyday wishes pop in one at a time as tilted note-pills: “get fit”, “learn something new”, “save more”, “sleep better”, “start that project”, “be less stressed”, “read more”, “eat better”, “call mum more”. They keep arriving faster until the frame is crowded.',
+  cam:'Static with a 1% hand-held drift; 3% slow push-in.',
+  anim:'Each pill springs in with 8% overshoot, then floats on its own slow sine. Pop rate accelerates (one every 0.7 s → one every 0.2 s).',
+  text:'None. Let the words be the text.',vo:'“You want to change a few things.”',
+  sound:'Room tone. A soft click per pop, accelerating. A low pad swells in at 2 s.',ui:'No interface.'},
+ {n:2,s:4,e:9,title:'The tangle',prov:'mg',
+  sees:'The wishes are squeezed together into a single scribbled thread that balls up in the centre and pulses, anxious.',
+  cam:'Push-in, 8% over five seconds. No cut.',
+  anim:'Pills converge and dissolve into the thread; the thread agitates (tiny jitter) and pulses at ~1.1 Hz (below flash thresholds).',
+  text:'“Where do I even start?”',vo:'“But where do you even start?”',
+  sound:'Clicks merge into a tremolo; low heartbeat-like pulse; drone tightens.',ui:'No interface.'},
+ {n:3,s:9,e:13,title:'The quiet',prov:'mg',
+  sees:'Everything drops away. The tangle slows to a breath. A small companion appears at the edge of the frame, tilting its head, listening. (In the no-mascot version: a small warm light appears.)',
+  cam:'Hold, then 2% ease-out so the frame “exhales”.',
+  anim:'Tangle pulse slows to ~0.3 Hz; background warms slightly; companion fades and rises in with a soft squash-and-settle.',
+  text:'“You don’t need it all figured out.”',vo:'“You don’t need it all figured out.”',
+  sound:'Hard drop to near silence for half a second, then one warm felted-piano note. Breath of room tone.',ui:'No interface.'},
+ {n:4,s:13,e:19,title:'Just tell us',prov:'asp',
+  sees:'A phone rises. One question, nothing else: “What would you like to feel different about, a few months from now?” A person types: “I want to feel less stuck.” Typing dots. A quiet “Skip this question” link stays visible. Behind it the tangle drifts aside and one end of the thread lifts free.',
+  cam:'Phone rises from below; art shifts to make space (parallax 0.6×).',
+  anim:'Typewriter at human speed; the free end of the thread lifts 12° and sways.',
+  text:'None (the UI carries it). Subtitle on.',vo:'“Just tell us what you want to improve.”',
+  sound:'Soft keystrokes, a gentle pad rising a third.',
+  ui:'ASPIRATIONAL: the guided goal conversation (G3) is not built. Mark it in the cut-down for approval and film it only after the screens exist, or keep it as an obvious design mockup.'},
+ {n:5,s:19,e:26,title:'The untangle',prov:'mg',
+  sees:'The phone slips away. The thread is pulled out of the ball and straightens into one long line across the frame while the sky moves from night through violet and coral to dawn. Three small waypoints and a flag appear on the line. The companion follows the thread.',
+  cam:'Lateral track along the line. Camera arrives at the line start at 24 s.',
+  anim:'Strand unravels end-first with 30% stagger; waypoints scale in at 0.12 s intervals; colour graded night → dawn.',
+  text:'“Where to start.” then “What to do next.”',vo:'“We’ll help you find where to start… and what to do next.”',
+  sound:'Strings and pad open into a major chord. A rising 3-note marimba figure, one note per waypoint.',
+  ui:'MOTION GRAPHIC: a metaphor for planning. The milestone/plan screens do not exist yet and are not shown.'},
+ {n:6,s:26,e:32,title:'The first step',prov:'real',
+  sees:'A phone returns on the right with the real Today screen: the goal “Run a 10k by spring”, and one small plan item, “Stretch for five minutes”. A thumb taps; the tick fills; “+20 XP” rises; the level chip pulses. On the line the companion hops to the first waypoint, which lights up gold.',
+  cam:'Phone settles on the right third; line stays left. Tiny 3% push toward the tick on tap.',
+  anim:'Tap ripple 0.25 s → tick draws 0.3 s → +20 XP floats 0.9 s; companion makes one big hop; waypoint glows.',
+  text:'“Start small.”',vo:'“Start small. Five minutes is a start.”',
+  sound:'Soft tap, a bright marimba note on the tick, tiny sparkle on the XP. Pad warms.',
+  ui:'REAL APP UI (recreated here from real layout and copy). Final: capture a screen recording from a real device.'},
+ {n:7,s:32,e:37,title:'Keep going',prov:'real',
+  sees:'The phone shifts to the real Coach screen: “I am feeling unmotivated today.” The coach answers: “A short walk could help you feel lighter. Want to try ten minutes?” A suggestion appears; a tap on “Add to today” turns it to “Added”. “Not now” is visibly right there. Behind it the companion walks to the second waypoint.',
+  cam:'Cross-dissolve between screens; art track continues left to right.',
+  anim:'Bubble reveal 0.3 s each; tap ripple; button changes to a green “Added”.',
+  text:'“Gentle guidance. Always your call.”',vo:'“And on the hard days, your coach is right there.”',
+  sound:'A warm ukulele or guitar ostinato enters, very light; one soft pluck on “Added”.',
+  ui:'REAL APP UI (recreated). The coach has only been tested with a mock model, so final footage must use the real AI, with a label saying so.'},
+ {n:8,s:37,e:42,title:'The mark',prov:'mg',
+  sees:'The phone slides away. The line gathers into a short rising stroke (the brand mark) with the companion standing on it. Wordmark “AI Personal Coach”, then the promise, then “Start small. Keep going.”',
+  cam:'Slow push to centre; hold the last 1.5 s.',
+  anim:'Line retracts to the mark in 0.8 s; wordmark rises 12 px and fades in; companion gives a small final blink.',
+  text:'“AI Personal Coach” → “Tell us what you want to improve. We’ll help you figure out where to start.” → “Start small. Keep going.”',
+  vo:'“AI Personal Coach. Start small. Keep going.”',
+  sound:'Resolve chord, a single soft chime that decays into the room tone. No logo sting.',ui:'No interface. Store badges and date are added only when true.'}
+];
+const FULL_VO=[[0.4,3.8,'You want to change a few things.'],[4.6,8.2,'But where do you even start?'],[10,12.8,'You don’t need it all figured out.'],[13.6,18.6,'Just tell us what you want to improve.'],[19.8,25.6,'We’ll help you find where to start… and what to do next.'],[26.6,31.6,'Start small. Five minutes is a start.'],[32.4,36.6,'And on the hard days, your coach is right there.'],[37.8,41.8,'AI Personal Coach. Start small. Keep going.']];
+const FULL_TX=[[4.6,8.8,'Where do I even start?'],[10,13.2,'You don’t need it all figured out.'],[19.8,22.8,'Where to start.'],[23,25.9,'What to do next.'],[26.6,31.2,'Start small.'],[32.4,36.6,'Gentle guidance. Always your call.']];
+const CUTS={
+ full:{dur:42,segs:[[0,42]],vo:FULL_VO,tx:FULL_TX},
+ c15:{dur:15,segs:[[3,6],[21,24],[28,32],[37,42]],
+   vo:[[0.2,2.9,'Where do you even start?'],[3.2,5.9,'Tell us what you want to improve.'],[6.3,9.7,'Start small. Five minutes is a start.'],[10.6,14.8,'AI Personal Coach. Start small. Keep going.']],
+   tx:[[0.2,2.9,'Where do I even start?'],[3.2,5.9,'Tell us what you want to improve.'],[6.3,9.7,'Start small.']]},
+ c10:{dur:10,segs:[[4.2,6.7],[22,24.5],[28.5,31.5],[39,41]],
+   vo:[[0.2,2.4,'Where do you even start?'],[2.7,4.9,'Tell us. We’ll help.'],[5.3,7.8,'Start small.'],[8.1,9.9,'AI Personal Coach.']],
+   tx:[[0.2,2.4,'Where do I even start?'],[2.7,4.9,'Tell us what you want to improve.'],[5.3,7.8,'Start small.']]}
+};
+const WORDS=[['get fit',22,30,-4,.3],['learn something new',63,22,3,.9],['save more',80,50,-6,1.45],['sleep better',17,62,5,1.95],['start that project',45,75,-3,2.4],['be less stressed',74,76,4,2.8],['read more',38,18,6,3.1],['eat better',88,28,-5,3.35],['call mum more',12,42,2,3.55],['move more',55,50,-2,3.7],['finish something',30,84,3,3.82],['feel less stuck',70,35,-4,3.9]];
+
+/* ====================================================================
+   HELPERS
+   ==================================================================== */
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const eio=p=>p*p*(3-2*p);
+const eout=p=>1-Math.pow(1-p,3);
+const lerp=(a,b,p)=>a+(b-a)*p;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,p)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(lerp(v,B[i],p)).toString(16).padStart(2,'0')).join('')};
+const backOut=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+
+/* ====================================================================
+   CHARACTERS (origin = bottom-centre of each figure)
+   ==================================================================== */
+const EYE='#241F3F';
+function pebbleG(smile){return `<g>
+ <ellipse cx="0" cy="3" rx="46" ry="6" fill="rgba(60,40,140,.16)"/>
+ <path d="M-46 -6C-50 -44 -34 -82 2 -82C40 -82 54 -44 48 -10C46 0 36 2 24 2L-30 2C-40 2 -45 0 -46 -6Z" fill="url(#gPebble)"/>
+ <ellipse cx="-20" cy="-62" rx="16" ry="8" fill="#fff" opacity=".22" transform="rotate(-24 -20 -62)"/>
+ <g class="eyes"><ellipse cx="-16" cy="-44" rx="6" ry="8" fill="${EYE}"/><ellipse cx="18" cy="-44" rx="6" ry="8" fill="${EYE}"/><circle cx="-14" cy="-47" r="2" fill="#fff"/><circle cx="20" cy="-47" r="2" fill="#fff"/></g>
+ <ellipse cx="-31" cy="-30" rx="7" ry="4" fill="#FF8A6B" opacity=".55"/><ellipse cx="33" cy="-30" rx="7" ry="4" fill="#FF8A6B" opacity=".55"/>
+ <path class="smile" d="M-7 -28Q1 -20 9 -28" fill="none" stroke="${EYE}" stroke-width="3" stroke-linecap="round" opacity="${smile}"/>
+ <path d="M2 -82C2 -96 4 -105 15 -111C23 -100 18 -88 2 -82Z" fill="#7FD1AE"/><path d="M0 -82C-2 -92 -8 -98 -17 -100C-18 -90 -10 -83 0 -82Z" fill="#5FBF96"/></g>`}
+function sproutG(smile){return `<g>
+ <ellipse cx="0" cy="3" rx="30" ry="5" fill="rgba(160,60,30,.14)"/>
+ <path d="M0 -112C26 -84 34 -62 34 -36C34 -12 20 2 0 2C-20 2 -34 -12 -34 -36C-34 -62 -26 -84 0 -112Z" fill="url(#gSprout)"/>
+ <ellipse cx="-12" cy="-70" rx="9" ry="14" fill="#fff" opacity=".25" transform="rotate(14 -12 -70)"/>
+ <g class="eyes"><ellipse cx="-11" cy="-44" rx="5.5" ry="7.5" fill="${EYE}"/><ellipse cx="11" cy="-44" rx="5.5" ry="7.5" fill="${EYE}"/><circle cx="-9.5" cy="-47" r="1.8" fill="#fff"/><circle cx="12.5" cy="-47" r="1.8" fill="#fff"/></g>
+ <path class="smile" d="M-6 -26Q0 -19 6 -26" fill="none" stroke="${EYE}" stroke-width="2.6" stroke-linecap="round" opacity="${smile}"/>
+ <path d="M0 -112C0 -122 8 -128 16 -128C16 -118 10 -112 0 -112Z" fill="#7FD1AE"/></g>`}
+function mossG(smile){return `<g>
+ <ellipse cx="0" cy="3" rx="64" ry="6" fill="rgba(30,110,80,.15)"/>
+ <path d="M-66 2C-70 -34 -42 -60 0 -60C42 -60 70 -34 66 2Z" fill="url(#gMoss)"/>
+ <circle cx="-30" cy="-56" r="11" fill="#7FD1AE"/><circle cx="-6" cy="-62" r="13" fill="#8DDABA"/><circle cx="22" cy="-58" r="10" fill="#7FD1AE"/>
+ <ellipse cx="-24" cy="-44" rx="14" ry="6" fill="#fff" opacity=".22" transform="rotate(-12 -24 -44)"/>
+ <g class="eyes"><path d="M-30 -30Q-22 -24 -14 -30" fill="none" stroke="${EYE}" stroke-width="3.2" stroke-linecap="round"/><path d="M14 -30Q22 -24 30 -30" fill="none" stroke="${EYE}" stroke-width="3.2" stroke-linecap="round"/></g>
+ <ellipse cx="-38" cy="-18" rx="7" ry="4" fill="#FF8A6B" opacity=".45"/><ellipse cx="38" cy="-18" rx="7" ry="4" fill="#FF8A6B" opacity=".45"/>
+ <path class="smile" d="M-6 -18Q0 -12 6 -18" fill="none" stroke="${EYE}" stroke-width="2.6" stroke-linecap="round" opacity="${smile}"/></g>`}
+function dotG(){return `<g><ellipse cx="0" cy="3" rx="22" ry="4" fill="rgba(200,140,20,.2)"/><g filter="url(#glow)"><circle cx="0" cy="-22" r="22" fill="#FFC857"/></g><circle cx="0" cy="-22" r="22" fill="#FFC857"/><circle cx="-7" cy="-30" r="7" fill="#fff" opacity=".45"/></g>`}
+
+/* ====================================================================
+   STATE
+   ==================================================================== */
+const AR={land:{W:1600,H:900},port:{W:900,H:1600}};
+let ar='land',charMode='single',cutKey='full',playing=false,t=0,lastTs=0,sndOn=false,voOn=true;
+const N=380; let LINE=[]; // line sample points
+const stage=$('stage');
+
+function P(u){const {W,H}=AR[ar];
+  if(ar==='land') return [140+(W-280)*u, 640-330*u+90*Math.sin(u*Math.PI*2.5)];
+  return [W/2+150*Math.sin(u*Math.PI*2.5+.5), 1440-1280*u];}
+function buildLine(){LINE=[];for(let i=0;i<=N;i++)LINE.push(P(i/N));
+  const {W,H}=AR[ar];$('art').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  // stones + flag
+  const st=$('stones');st.innerHTML='';
+  [.18,.46,.78].forEach((u,i)=>{const [x,y]=P(u);st.insertAdjacentHTML('beforeend',`<circle class="stone" data-i="${i}" cx="${x}" cy="${y}" r="15" fill="#FFF6EA" stroke="#4B3FB5" stroke-width="4"/>`)});
+  const [fx,fy]=P(1);st.insertAdjacentHTML('beforeend',`<g class="flag" transform="translate(${fx},${fy})"><path d="M0 0V-70" stroke="#4B3FB5" stroke-width="5" stroke-linecap="round"/><path d="M2 -70H44L30 -54L44 -38H2Z" fill="#FF8A6B"/></g>`);
+  // mark path (brand mark: short rising stroke)
+  const cx=W/2,cy=H/2;
+  $('markpath').setAttribute('d',`M${cx-120} ${cy+78} C ${cx-50} ${cy+112}, ${cx+30} ${cy+30}, ${cx+120} ${cy+66}`);
+  $('markpath').setAttribute('stroke-width','8');
+}
+function buildChars(){
+  const c=$('char');
+  const fam=`<g data-m="family"><g class="m" data-k="sprout">${sproutG(0)}</g><g class="m" data-k="moss">${mossG(0)}</g><g class="m" data-k="pebble">${pebbleG(0)}</g></g>`;
+  c.innerHTML=`<g data-m="single"><g class="m" data-k="pebble">${pebbleG(0)}</g></g>${fam}<g data-m="dot"><g class="m" data-k="dot">${dotG()}</g></g>`;
+}
+function buildWords(){
+  $('words').innerHTML=WORDS.map((w,i)=>`<div class="word" id="w${i}">${w[0]}</div>`).join('');
+}
+function mapTime(ct){const segs=CUTS[cutKey].segs;let a=0;for(const [s,e] of segs){const d=e-s;if(ct<=a+d+1e-6)return s+(ct-a);a+=d}return segs[segs.length-1][1]}
+
+/* ---------------- tangle geometry ---------------- */
+function tanglePt(i,tt,agit){const {W,H}=AR[ar];const R=Math.min(W,H)*.31,cx=W/2,cy=H/2;
+  const th=i/N*Math.PI*2*7.3;
+  const r=R*(.52+.26*Math.sin(th*.37+1)+.22*Math.sin(th*.91+2));
+  let x=cx+r*Math.cos(th)+R*.25*Math.sin(th*1.7), y=cy+r*Math.sin(th*1.1)+R*.25*Math.cos(th*2.3);
+  x+=6*Math.sin(th*3+tt*2.4)*agit; y+=6*Math.cos(th*2.7+tt*2.1)*agit;
+  return [x,y]}
+
+/* ---------------- keyframed helpers ---------------- */
+function kf(s,k){ // k: [[t,v],...] linear/eased
+  if(s<=k[0][0])return k[0][1];
+  for(let i=1;i<k.length;i++){if(s<=k[i][0]){const p=eio(prog(s,k[i-1][0],k[i][0]));return lerp(k[i-1][1],k[i][1],p)}}
+  return k[k.length-1][1]}
+const BG=[[0,'#17132E','#241D4A',1],[9,'#1D1840','#2F2760',1],[13,'#231C4C','#3A3070',1],[19,'#2B2458','#4A3D8A',1],[21.5,'#6A58B8','#E0A090',.7],[24,'#FFC9A8','#FFF0DD',0],[26,'#FFE3CC','#FFF6EA',0],[37,'#FFE0C8','#FFF6EA',0],[40,'#FFD9B8','#FFF3E0',0]];
+function bgAt(s){if(s<=BG[0][0])return BG[0];for(let i=1;i<BG.length;i++){if(s<=BG[i][0]){const a=BG[i-1],b=BG[i],p=prog(s,a[0],b[0]);return [s,mix(a[1],b[1],p),mix(a[2],b[2],p),lerp(a[3],b[3],p)]}}return BG[BG.length-1]}
+function uUnravel(s){return kf(s,[[0,0],[16,0],[19,.06],[19.4,.06],[25.4,1]])}
+function shiftAt(s){return clamp(prog(s,13,14.4)-prog(s,19,20.5)+prog(s,26,27)-prog(s,36.8,38))}
+function phoneAt(s){return clamp(prog(s,13.2,14.4)-prog(s,18.9,19.9)+prog(s,26,27)-prog(s,36.8,37.9))}
+function charU(s){return kf(s,[[24.5,.04],[26,.04],[29.6,.18],[32,.18],[36,.46],[37,.46]])}
+
+/* ====================================================================
+   RENDER
+   ==================================================================== */
+function render(){
+  const cut=CUTS[cutKey];const s=mapTime(t);const {W,H}=AR[ar];
+  // background
+  const [,c1,c2,dark]=bgAt(s);
+  $('bg').style.background=`linear-gradient(180deg,${c1},${c2})`;
+  stage.style.color=dark>.45?'#F7F2FF':'#1E1A3A';
+  // words
+  const wvis=1-prog(s,5,7.6);
+  WORDS.forEach((w,i)=>{const el=$('w'+i);
+    const born=prog(s,w[4],w[4]+.35);
+    const conv=eio(prog(s,4,7.4));
+    const x=lerp(w[1]+1.4*Math.sin(s*.8+i),50,conv), y=lerp(w[2]+1.2*Math.cos(s*.7+i*2),50,conv);
+    const sc=(born>0?backOut(born):0)*(1-.6*conv);
+    el.style.left=x+'%';el.style.top=y+'%';
+    el.style.opacity=(clamp(born*2)*wvis).toFixed(3);
+    el.style.transform=`translate(-50%,-50%) rotate(${w[3]*(1-conv)}deg) scale(${Math.max(sc,0)})`;});
+  // thread
+  const tangleA=eio(prog(s,2.4,5.6));
+  const u=uUnravel(s);
+  const agit=1+2*prog(s,4.5,8)*(1-prog(s,9,11));
+  const pulse=1+.028*Math.sin(s*(s<9?6.9:1.9))*prog(s,4,6)*(1-.65*prog(s,9,11));
+  const thread=$('thread');
+  const cx=W/2,cy=H/2;
+  let d='';
+  for(let i=0;i<=N;i++){
+    let [tx,ty]=tanglePt(i,s,agit);
+    tx=cx+(tx-cx)*pulse;ty=cy+(ty-cy)*pulse;
+    // while the phone is out, the loose end lifts free (scene 4)
+    const lift=(i>N*.9)?eio(prog(s,16,19))*(i/N-.9)/.1:0;
+    tx+=lift*W*.04; ty-=lift*H*.12;
+    const p=eio(clamp(1.5*u-.5*(1-i/N)));
+    const [lx,ly]=LINE[i];
+    const wob=Math.sin(p*Math.PI)*22*Math.sin(i*.17);
+    const x=lerp(tx,lx,p), y=lerp(ty,ly,p)+wob;
+    d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+  }
+  thread.setAttribute('d',d);
+  const darkCol=mix('#4B3FB5','#EDE7FF',dark);
+  thread.setAttribute('stroke',darkCol);
+  thread.setAttribute('stroke-width',(3.2+3.4*u).toFixed(2));
+  // line fades toward the mark
+  const tFade=1-prog(s,36.8,38.2);
+  thread.style.opacity=(Math.max(tangleA,u>0?1:0)*(.35+.65*(1-shiftAt(s)*.0))*tFade*(s>=26&&s<37?.9:1)).toFixed(3);
+  // stones/flag
+  const dots=document.querySelectorAll('#stones .stone');
+  dots.forEach((el,i)=>{const b=backOut(prog(s,24.6+i*.25,25.1+i*.25));el.setAttribute('r',(15*Math.max(b,0)).toFixed(1));
+    const lit=(i===0&&s>=29.5)||(i===1&&s>=36);
+    el.setAttribute('fill',lit?'#FFC857':'#FFF6EA');el.setAttribute('stroke',lit?'#E39A00':'#4B3FB5');
+    el.setAttribute('filter',lit?'url(#glow)':'none');});
+  const flag=document.querySelector('#stones .flag');if(flag)flag.setAttribute('opacity',(prog(s,25.2,25.8)*tFade).toFixed(2));
+  $('stones').style.opacity=tFade.toFixed(2);
+  // art shift (make room for the phone)
+  const sh=eio(shiftAt(s));
+  let tf;
+  if(ar==='land'){const sc=lerp(1,.8,sh);tf=`translate(${lerp(0,-250,sh)} ${lerp(0,70,sh)}) translate(${W/2} ${H/2}) scale(${sc}) translate(${-W/2} ${-H/2})`}
+  else{const sc=lerp(1,.38,sh);tf=`translate(0 ${lerp(0,-352,sh)}) translate(${W/2} ${H/2}) scale(${sc}) translate(${-W/2} ${-H/2})`}
+  $('artg').setAttribute('transform',tf);
+  // brand mark
+  const mk=prog(s,37.4,38.4);
+  $('mark').setAttribute('opacity',mk.toFixed(2));
+  $('markpath').setAttribute('stroke',mix('#4B3FB5','#4B3FB5',0));
+  // characters
+  renderChar(s,W,H,tFade);
+  // phone
+  renderPhone(s);
+  // texts
+  renderTexts(cut);
+  // lockup
+  const lk=prog(s,37.8,39.2);
+  const L=$('lockup');L.style.opacity=lk.toFixed(2);L.style.transform=`translateY(${(1-eout(lk))*14}px)`;
+  const lines=L.children;
+  lines[1].style.opacity=prog(s,38.6,39.6);lines[2].style.opacity=prog(s,40,40.8);lines[3].style.opacity=prog(s,40.6,41.2)*.9;
+  // tag
+  const tg=$('tag');let lbl='',bgc='',col='';
+  if(s>=13.2&&s<19.6){lbl='ASPIRATIONAL · guided conversation not built yet';bgc='#FBF0DE';col='#8A5A12'}
+  else if(s>=26&&s<37.6){lbl='REAL APP UI · recreated from the real Today / Coach screens';bgc='#E3F4EC';col='#1E7A5C'}
+  else if(s<37){lbl='MOTION GRAPHIC';bgc='rgba(255,255,255,.14)';col=dark>.5?'#E4DCFF':'#4B3FB5'}
+  tg.textContent=lbl;tg.style.opacity=lbl?1:0;tg.style.background=bgc;tg.style.color=col;
+  stage.classList.toggle('side',sh>.5&&(s<37));
+  // UI
+  const tcS=n=>`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+  $('tc').textContent=`${tcS(t)} / ${tcS(cut.dur)}`;
+  $('scrub').value=Math.round(t/cut.dur*1000);
+  document.querySelectorAll('#tl button').forEach(b=>b.classList.toggle('on',s>=+b.dataset.s&&s<+b.dataset.e));
+}
+function renderChar(s,W,H,tFade){
+  const g=$('char');
+  g.querySelectorAll('[data-m]').forEach(m=>m.style.display=m.dataset.m===charMode?'':'none');
+  const vis=prog(s,9.6,11.4);
+  const rest=ar==='land'?[330,700]:[220,1180];
+  let pos;
+  if(s<24.5){const a=eio(prog(s,19,24.5));pos=[lerp(rest[0],P(.04)[0],a),lerp(rest[1],P(.04)[1],a)]}
+  else if(s<37.2){pos=P(charU(s))}
+  else{const e=eio(prog(s,37.2,38.6));const f=P(.46);pos=[lerp(f[0],W/2,e),lerp(f[1],H/2+(ar==='land'?64:70),e)]}
+  const moving=(s>26.4&&s<29.6)||(s>32.4&&s<36)?1:0;
+  const hop=-14*Math.abs(Math.sin(s*6.2))*moving-30*Math.sin(Math.PI*prog(s,29.6,30.3))-(s<24.5?4*Math.sin(s*2):0);
+  const big=lerp(1,1.45,eio(prog(s,37.2,38.6)));
+  const base=(ar==='land'?1:1.5)*big;
+  const scl=base*(.7+.3*eout(vis));
+  const smile=prog(s,28.8,29.6);
+  const blink=(s*1000%3600)<130?.1:1;
+  const ms=g.querySelectorAll(`[data-m="${charMode}"] .m`);
+  ms.forEach(m=>{
+    const k=m.dataset.k;let ox=0,sc=1,ph=0;
+    if(charMode==='family'){ if(k==='sprout'){ox=-92;sc=.82;ph=1.3}else if(k==='moss'){ox=96;sc=.92;ph=2.4}else{sc=1} }
+    const bob=-4*Math.sin(s*2.2+ph);
+    const extra=(charMode==='family'&&k==='sprout')?hop*1.25:hop;
+    const sq=1+.02*Math.sin(s*2.2+ph+1.5);
+    m.setAttribute('transform',`translate(${(pos[0]+ox*base).toFixed(1)} ${(pos[1]+extra+bob).toFixed(1)}) scale(${(scl*sc*(2-sq)).toFixed(3)} ${(scl*sc*sq).toFixed(3)})`);
+    m.querySelectorAll('.smile').forEach(e=>e.setAttribute('opacity',smile.toFixed(2)));
+    m.querySelectorAll('.eyes').forEach(e=>e.setAttribute('transform',blink<1?'translate(0 -40) scale(1 .12) translate(0 40)':''));
+  });
+  g.style.opacity=(vis*tFade*(s>=37.2?1:1)).toFixed(2);
+  // keep the companion in the final lockup
+  if(s>=37.2)g.style.opacity=vis.toFixed(2);
+}
+function renderPhone(s){
+  const ph=$('phone');const a=phoneAt(s);const e=eio(a);
+  ph.style.opacity=a>0?1:0;
+  ph.style.transform=`translateY(${(1-e)*(ar==='land'?115:130)}%)`;
+  // screens
+  const showQ=s<24?1:0, showT=(s>=24&&s<32)?1:0, showC=s>=32?1:0;
+  const fade=(id,vis,from,to)=>{};
+  $('scrQ').style.opacity=showQ;
+  const tIn=1-prog(s,31.8,32.5);
+  $('scrT').style.opacity=showT?tIn:0;$('scrT').style.visibility=(showT||s<32.5)&&s>=24?'visible':'hidden';
+  $('scrC').style.opacity=showC?prog(s,31.8,32.5):0;
+  // question typing
+  const full='I want to feel less stuck.';
+  const n=Math.floor(full.length*prog(s,15,17.6));
+  $('qtxt').textContent=full.slice(0,n);
+  $('qans').style.opacity=prog(s,14.9,15.2);
+  $('qcur').style.opacity=(n>0&&n<full.length)||(Math.floor(s*2)%2)?.6:0;
+  $('qdots').style.opacity=prog(s,17.9,18.2);
+  // Today: tick at 28.8
+  const chk=$('chk');chk.style.display='flex';
+  const tick=prog(s,28.95,29.3);
+  chk.style.background=tick>0?'#2E9E6E':'#fff';chk.style.borderColor=tick>0?'#2E9E6E':'#8F8AA6';
+  chk.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:'+(tick>0?1:0)+'"><path d="M5 12l5 5 9-10" stroke-dasharray="24" stroke-dashoffset="'+(24*(1-tick))+'"/></svg>';
+  const tp=prog(s,28.55,28.95);const tap=$('tapT');tap.style.left='13%';tap.style.top='65.8%';
+  tap.style.opacity=tp>0&&tp<1?(1-Math.abs(tp-.5)*1.4).toFixed(2):0;tap.style.transform=`scale(${.6+tp*.8})`;
+  const xp=prog(s,29.2,30.2);const xf=$('xpfloat');xf.style.opacity=xp>0?(1-prog(s,29.9,30.2)).toFixed(2):0;xf.style.transform=`translateY(${-xp*30}px)`;
+  $('xpchip').style.transform=`scale(${1+.14*Math.sin(Math.PI*prog(s,29.4,30))})`;
+  // Coach tap
+  const cp=prog(s,34.6,35.0);const ct=$('tapC');ct.style.left='28%';ct.style.top='66%';ct.style.opacity=cp>0&&cp<1?(1-Math.abs(cp-.5)*1.4).toFixed(2):0;ct.style.transform=`scale(${.6+cp*.8})`;
+  const added=s>=35.0;const b=$('addbtn');b.textContent=added?'Added ✓':'Add to today';b.classList.toggle('added',added);
+}
+function renderTexts(cut){
+  const mk=(list)=>{for(const [a,b,txt] of list){if(t>=a&&t<=b){return [txt,Math.min(prog(t,a,a+.35),1-prog(t,b-.35,b))]}}return ['',0]};
+  const [tx,o]=mk(cut.tx);const el=$('ontext');el.textContent=tx;el.style.opacity=o.toFixed(2);el.style.transform=`translateY(${((1-o)*12).toFixed(1)}px)`;
+  const [vo,vo2]=mk(cut.vo);const v=$('vo');v.innerHTML=voOn&&vo?`<span>${vo}</span>`:'';v.style.opacity=vo2.toFixed(2);
+}
+
+/* ====================================================================
+   SOUND SKETCH (placeholder only)
+   ==================================================================== */
+let AC=null;
+function note(f,d=.8,type='sine',g=.08,delay=0){if(!sndOn||!AC)return;const o=AC.createOscillator(),a=AC.createGain();o.type=type;o.frequency.value=f;const n=AC.currentTime+delay;a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(g,n+.01);a.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(a).connect(AC.destination);o.start(n);o.stop(n+d+.05)}
+const EVENTS=[];
+WORDS.forEach(w=>EVENTS.push([w[4],()=>note(1400+Math.random()*500,.05,'square',.02)]));
+[4.6,5.1,5.55,5.95,6.3,6.6,6.85,7.05,7.2,7.35,7.5,7.62].forEach(x=>EVENTS.push([x,()=>note(1500,.04,'square',.018)]));
+EVENTS.push([2,()=>{note(55,6,'sine',.12);note(82.4,6,'sine',.05)}],[4,()=>note(49,5,'sine',.12)]);
+EVENTS.push([10,()=>{note(392,2.2,'triangle',.12);note(587.3,2.2,'sine',.04)}],[13.6,()=>{note(329.6,1.8,'triangle',.07)}]);
+[14.9,15.4,15.9,16.3,16.8,17.2].forEach(x=>EVENTS.push([x,()=>note(1100,.04,'triangle',.03)]));
+EVENTS.push([19.8,()=>{[261.6,329.6,392,523.3].forEach((f,i)=>note(f,3,'triangle',.07,i*.05))}]);
+[24.6,24.85,25.1].forEach((x,i)=>EVENTS.push([x,()=>note([523.3,659.3,784][i],.9,'sine',.1)]));
+EVENTS.push([28.6,()=>note(300,.08,'sine',.08)],[28.95,()=>{note(784,.7,'sine',.12);note(1046.5,.9,'sine',.06,.05)}],[29.4,()=>note(1568,.3,'sine',.03)]);
+EVENTS.push([34.7,()=>note(320,.08,'sine',.08)],[35,()=>note(659.3,.7,'triangle',.1)]);
+EVENTS.push([37.8,()=>{[261.6,329.6,392,523.3,659.3].forEach((f,i)=>note(f,3.5,'triangle',.06,i*.04))}],[39.5,()=>note(1318.5,2.5,'sine',.04)]);
+
+/* ====================================================================
+   PLAYER CONTROLS
+   ==================================================================== */
+function tick(ts){
+  if(!playing){return}
+  const dt=Math.min(.1,(ts-lastTs)/1000);lastTs=ts;
+  const cut=CUTS[cutKey];const prevS=mapTime(t);
+  t+=dt;
+  if(t>=cut.dur){t=cut.dur;playing=false;$('play').textContent='▶ Play';render();return}
+  const curS=mapTime(t);
+  if(sndOn&&curS-prevS>0&&curS-prevS<.5)EVENTS.forEach(([et,fn])=>{if(et>prevS&&et<=curS)fn()});
+  render();requestAnimationFrame(tick)
+}
+function play(){
+  const cut=CUTS[cutKey];
+  if(t>=cut.dur)t=0;
+  if(sndOn&&!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  playing=true;lastTs=performance.now();$('play').textContent='❚❚ Pause';requestAnimationFrame(tick)}
+function pause(){playing=false;$('play').textContent='▶ Play'}
+$('play').onclick=()=>playing?pause():play();
+$('restart').onclick=()=>{t=0;render();if(!playing)play()};
+$('scrub').oninput=e=>{t=e.target.value/1000*CUTS[cutKey].dur;render()};
+document.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{cutKey=b.dataset.cut;t=0;document.querySelectorAll('[data-cut]').forEach(x=>x.classList.toggle('sel',x===b));buildTL();render()});
+document.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{ar=b.dataset.ar;stage.className='stage '+ar;document.querySelectorAll('[data-ar]').forEach(x=>x.classList.toggle('sel',x===b));buildLine();render()});
+document.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{charMode=b.dataset.char;document.querySelectorAll('[data-char]').forEach(x=>x.classList.toggle('sel',x===b));render()});
+$('voBtn').onclick=e=>{voOn=!voOn;e.target.classList.toggle('sel',voOn);render()};
+$('sndBtn').onclick=e=>{sndOn=!sndOn;e.target.classList.toggle('sel',sndOn);if(sndOn&&!AC)AC=new (window.AudioContext||window.webkitAudioContext)()};
+function buildTL(){
+  const tl=$('tl');tl.innerHTML='';
+  if(cutKey!=='full'){tl.innerHTML='<span class="small" style="color:#B9B0E6">Cut-down: hard cuts between the highlighted moments of the full film. Switch to 42 s for scene navigation.</span>';return}
+  SCENES.forEach(sc=>{const b=document.createElement('button');b.dataset.s=sc.s;b.dataset.e=sc.e;b.textContent=sc.n+' · '+sc.title;b.style.flex=(sc.e-sc.s)+' 1 0';b.onclick=()=>{t=sc.s+.05;render()};tl.appendChild(b)})}
+
+/* ====================================================================
+   STATIC SECTIONS
+   ==================================================================== */
+const PROV={real:['REAL APP UI','real'],asp:['ASPIRATIONAL','asp'],mg:['MOTION GRAPHIC','mg']};
+$('sb').innerHTML=SCENES.map(sc=>`<div class="scene"><div><div class="no">${sc.n}</div><div class="tm">${sc.s}–${sc.e} s · ${sc.e-sc.s} s</div><div style="margin-top:8px"><span class="pill ${PROV[sc.prov][1]}">${PROV[sc.prov][0]}</span></div><button class="btn" style="margin-top:12px;padding:6px 14px" onclick="jumpTo(${sc.s})">▶ Watch</button></div>
+<div><h3 style="margin-bottom:10px">${sc.title}</h3><dl>
+<dt>The viewer sees</dt><dd>${sc.sees}</dd><dt>Camera and transitions</dt><dd>${sc.cam}</dd><dt>Animation and effects</dt><dd>${sc.anim}</dd><dt>On-screen text</dt><dd>${sc.text}</dd><dt>Voice-over</dt><dd>${sc.vo}</dd><dt>Music and sound</dt><dd>${sc.sound}</dd><dt>Interface</dt><dd>${sc.ui}</dd></dl></div></div>`).join('');
+function jumpTo(s){cutKey='full';document.querySelectorAll('[data-cut]').forEach(x=>x.classList.toggle('sel',x.dataset.cut==='full'));buildTL();t=s+.05;render();$('prototype').scrollIntoView({behavior:'smooth'});play()}
+$('voList').innerHTML=FULL_VO.map(v=>`<p style="margin:0 0 .6em"><span class="small">${v[0].toFixed(1)}s</span> &nbsp;“${v[2]}”</p>`).join('');
+$('txList').innerHTML=FULL_TX.map(v=>`<p style="margin:0 0 .6em"><span class="small">${v[0].toFixed(1)}s</span> &nbsp;<b style="font-family:var(--serif);font-size:20px">${v[2]}</b></p>`).join('')+`<p style="margin:0 0 .6em"><span class="small">37.8s</span> &nbsp;<b style="font-family:var(--serif);font-size:20px">AI Personal Coach</b><br><span class="small">“Tell us what you want to improve. We’ll help you figure out where to start.” → “Start small. Keep going.”</span></p>`;
+
+/* ---------- concept cards with sketch key frames ---------- */
+function F(inner,bg){return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fg${bg.replace('#','')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${bg}"/></linearGradient></defs><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`}
+const scribble=(cx,cy,r,col,w=2)=>{let d='';for(let i=0;i<=160;i++){const th=i/160*Math.PI*2*6.2;const rr=r*(.55+.25*Math.sin(th*.37+1)+.2*Math.sin(th*.91+2));d+=(i?'L':'M')+(cx+rr*Math.cos(th)+r*.2*Math.sin(th*1.7)).toFixed(1)+' '+(cy+rr*Math.sin(th*1.1)+r*.2*Math.cos(th*2.3)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity=".9"/>`};
+const mini=(x,y,s=1,c='#6B5BE0')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-23 -3C-25 -22 -17 -41 1 -41C20 -41 27 -22 24 -5C23 0 18 1 12 1L-15 1C-20 1 -22 0 -23 -3Z" fill="${c}"/><ellipse cx="-8" cy="-22" rx="3" ry="4" fill="#241F3F"/><ellipse cx="9" cy="-22" rx="3" ry="4" fill="#241F3F"/><path d="M1 -41C1 -48 2 -52 7 -55C11 -50 9 -44 1 -41Z" fill="#7FD1AE"/></g>`;
+const CONCEPTS=[
+ {id:'A',name:'Untangled',rec:true,line:'One thread, from chaos to a first small step.',
+  pitch:'An abstract-but-warm motion film. Everyday wishes pile into a tangled thread (the feeling of “where do I even start?”). A quiet beat, a single question, and the thread is pulled into one clear line with a first step on it. Two short real-UI moments prove it’s a product.',
+  arc:'Overwhelmed → quiet → asked → clarity → first step → supported',
+  frames:[
+   [F(scribble(160,90,60,'#EDE7FF',2.2)+'<text x="160" y="170" fill="#EDE7FF" font-family="Georgia" font-style="italic" font-size="13" text-anchor="middle">where do I even start?</text>','#17132E'),'Frame 1 · the tangle'],
+   [F('<path d="M20 120C80 80 120 150 170 100S260 70 300 60" fill="none" stroke="#4B3FB5" stroke-width="4" stroke-linecap="round"/>'+scribble(70,100,26,'#4B3FB5',1.6)+mini(150,100,.7),'#FFD9C2'),'Frame 2 · pulled free'],
+   [F('<path d="M20 130C90 110 120 90 170 80S260 50 300 40" fill="none" stroke="#4B3FB5" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="115" r="8" fill="#FFC857" stroke="#E39A00" stroke-width="2"/><circle cx="180" cy="78" r="7" fill="#FFF6EA" stroke="#4B3FB5" stroke-width="3"/>'+mini(80,108,.8)+'<text x="30" y="165" fill="#1E1A3A" font-family="Georgia" font-weight="bold" font-size="16">Start small.</text>','#FFF0DD'),'Frame 3 · first step']],
+  strengths:['Fastest to read emotionally; works with sound off','Ownable visual metaphor; becomes the logo animation','Mascot-agnostic and cheap to produce','Cuts down cleanly to 15 s / 10 s'],
+  risks:['Abstract art can feel generic if the copy and acting are not warm','Needs a strong voice performance']},
+ {id:'B',name:'Someday → Today',line:'Real-feeling little lives, and one word that changes.',
+  pitch:'A series of tiny, quiet vignettes: a sticky note “someday: run a 10k” on a fridge, a half-read book, a gym bag by a door. Each “someday” gently changes to “today” as a small action is ticked. Hands and phones, no faces; the companion appears only at the end.',
+  arc:'Recognition → empathy → tiny action → relief',
+  frames:[
+   [F('<rect x="110" y="40" width="100" height="90" rx="6" fill="#FFE08A" transform="rotate(-4 160 85)"/><text x="160" y="92" font-family="Georgia" font-style="italic" font-size="18" text-anchor="middle" transform="rotate(-4 160 85)" fill="#4a3a00">someday</text><text x="160" y="160" fill="#C9C1F2" font-family="Georgia" font-style="italic" font-size="12" text-anchor="middle">run a 10k · learn guitar · sleep better</text>','#2A2352'),'Frame 1 · the note'],
+   [F('<rect x="108" y="22" width="104" height="136" rx="14" fill="#fff" stroke="#1d1838" stroke-width="3"/><rect x="120" y="44" width="80" height="22" rx="8" fill="#F0EDFF"/><text x="160" y="59" font-size="9" font-family="Arial" font-weight="bold" fill="#3E3291" text-anchor="middle">Stretch for 5 minutes</text><circle cx="130" cy="90" r="8" fill="#2E9E6E"/><path d="M126 90l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><text x="145" y="93" font-size="8" font-family="Arial" fill="#3E3291">Done</text>','#FFE9D3'),'Frame 2 · one small tick'],
+   [F('<rect x="110" y="40" width="100" height="90" rx="6" fill="#FFC857" transform="rotate(3 160 85)"/><text x="160" y="92" font-family="Georgia" font-weight="bold" font-size="20" text-anchor="middle" transform="rotate(3 160 85)" fill="#3a2a00">today</text>'+mini(250,150,.7),'#FFF3E0'),'Frame 3 · the word changes']],
+  strengths:['Most human and relatable; great for retargeting','The “someday → today” word-play is a strong social hook','Naturally honest: shows small real actions'],
+  risks:['Many vignettes dilute brand recognition in 40 s','Needs actors or very good illustration; costlier','Easy to drift into generic “wellness ad” territory']},
+ {id:'C',name:'The Long Way',line:'A storybook: one small character, one big hill, one first step.',
+  pitch:'A hand-painted-feeling short. A small character stands at the foot of a foggy mountain, unsure. It takes one tiny step, and a footprint glows. Another. The fog parts a little at a time; a path appears. Phone UI appears as a lantern-like glow in the character’s hands.',
+  arc:'Awe and doubt → courage → small progress → wonder',
+  frames:[
+   [F('<path d="M0 150Q80 60 160 110T320 70V180H0Z" fill="#3A3070"/><path d="M0 165Q90 100 170 140T320 110V180H0Z" fill="#241D4A"/><rect x="0" y="95" width="320" height="30" fill="#fff" opacity=".12"/>'+mini(70,160,.7),'#2B2458'),'Frame 1 · the hill'],
+   [F('<path d="M0 150Q80 60 160 110T320 70V180H0Z" fill="#8B7BD8"/><path d="M0 165Q90 100 170 140T320 110V180H0Z" fill="#5B4BC4"/><ellipse cx="120" cy="168" rx="9" ry="4" fill="#FFC857"/>'+mini(95,162,.7),'#FFC9A8'),'Frame 2 · first glowing step'],
+   [F('<circle cx="250" cy="50" r="22" fill="#FFC857"/><path d="M0 150Q80 60 160 110T320 70V180H0Z" fill="#7FD1AE"/><path d="M0 165Q90 100 170 140T320 110V180H0Z" fill="#4FAF86"/><path d="M60 170Q130 130 190 120T290 80" fill="none" stroke="#FFF6EA" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>'+mini(150,124,.65),'#FFE3CC'),'Frame 3 · the path appears']],
+  strengths:['Most cinematic and emotional; very memorable character moments','Great for a long-term storybook brand world','Strong for an in-app onboarding film later'],
+  risks:['Character-dependent: the trailer is only as good as the character','Reads younger / childlike unless carefully art-directed','Product UI feels tacked on; most expensive to animate well']}
+];
+$('conceptCards').innerHTML=CONCEPTS.map(c=>`<div class="card ${c.rec?'rec':''}"><div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap"><span class="kicker">Concept ${c.id}</span>${c.rec?'<span class="pill mg">RECOMMENDED · playable above</span>':''}</div>
+<h3 style="font-size:30px;margin-top:4px">${c.name}</h3><p style="font-family:var(--serif);font-size:20px;font-style:italic;color:var(--violet-d)">${c.line}</p>
+<div class="grid g3" style="margin:14px 0">${c.frames.map(f=>`<figure class="frame">${f[0]}<figcaption>${f[1]}</figcaption></figure>`).join('')}</div>
+<div class="grid g2"><div><h4>Pitch</h4><p>${c.pitch}</p><h4>Emotional arc</h4><p>${c.arc}</p></div>
+<div><h4>Strengths</h4><ul>${c.strengths.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Risks</h4><ul>${c.risks.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`).join('');
+const SC=[['Emotional recognition (“this understands me”)',5,4,4],['Clarity of the product promise',5,3,3],['Memorability and ownable look',5,3,4],['Honesty (relies only on real or labelled UI)',5,4,3],['Flexibility with the mascot decision',5,3,1],['Cut-down friendliness (15 s / 10 s)',5,4,2],['Production cost / speed (higher = easier)',5,2,2]];
+$('score').innerHTML=`<tr><th>Criterion</th><th>A</th><th>B</th><th>C</th></tr>`+SC.map(r=>`<tr><td>${r[0]}</td><td><span class="score">${r[1]}</span></td><td><span class="score">${r[2]}</span></td><td><span class="score">${r[3]}</span></td></tr>`).join('')+`<tr><th>Total /35</th><th>${SC.reduce((a,r)=>a+r[1],0)}</th><th>${SC.reduce((a,r)=>a+r[2],0)}</th><th>${SC.reduce((a,r)=>a+r[3],0)}</th></tr>`;
+
+/* ---------- character sheets ---------- */
+const sheet=(inner,vb='-110 -150 220 170')=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A8BFA"/><stop offset="1" stop-color="#6B5BE0"/></linearGradient><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB08F"/><stop offset="1" stop-color="#FF7F5E"/></linearGradient><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5E4C6"/><stop offset="1" stop-color="#5FBF96"/></linearGradient><filter id="sglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${inner}</svg>`;
+const fix=(g)=>g.replace(/gPebble/g,'sg1').replace(/gSprout/g,'sg2').replace(/gMoss/g,'sg3').replace(/#glow/g,'#sglow');
+const T=(g,x,y,s=1,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${fix(g)}</g>`;
+function poses(){return [['idle',T(pebbleG(0),0,0)],['listening',T(pebbleG(0),0,0,1,-6)],['proud',T(pebbleG(1),0,0,.95)],['rest',T(pebbleG(1),0,0,1.1)]]}
+const dotSheet=()=>sheet(`<path d="M-95 -10C-50 -30 -20 -70 20 -60S80 -80 100 -95" fill="none" stroke="#4B3FB5" stroke-width="6" stroke-linecap="round"/><g transform="translate(-52 -22) scale(.9)">${fix(dotG())}</g><circle cx="22" cy="-60" r="9" fill="#FFF6EA" stroke="#4B3FB5" stroke-width="4"/><circle cx="0" cy="0" r="0"/>`);
+const CH=[
+ {k:'1',name:'One redesigned central character',tag:'“A friend you carry with you”',
+  art:sheet(T(pebbleG(1),0,0,1.25)),
+  desc:'A refined Pebble: the same stone-seed family, but a bit more expressive (brighter eyes, blush, a single leaf that “grows” with progress). Mature enough to be trusted, soft enough to be loved.',
+  sub:'Four postures of the same body: idle · listening · proud · resting.',
+  mini:sheet(poses().map((p,i)=>`<g transform="translate(${-90+i*60} 0) scale(.5)">${p[1]}</g>`).join(''),'-120 -70 240 80')},
+ {k:'2',name:'A family of three complementary characters',tag:'“Different days need different friends”',
+  art:sheet(T(sproutG(1),-72,0,.95)+T(mossG(1),74,0,.85)+T(pebbleG(1),0,0,1)),
+  desc:'Pebble (steady coach, the stone) · Sprout (the spark, helps you begin) · Moss (rest and consistency, the gentle one). Three silhouettes: stone, seed, mound. The trio walks together in the trailer.',
+  sub:'Maps onto the product: Sprout = first step · Pebble = coach · Moss = habits and rest.',
+  mini:''},
+ {k:'3',name:'No mascot: a line and a light',tag:'“Calm, grown-up, yours”',
+  art:dotSheet(),
+  desc:'The brand is a single rising line with a warm dot on it. The “character” is motion: the dot hops, waits, glows. The coach’s voice carries the personality.',
+  sub:'The dot hops to each waypoint; the mark is the line itself.',
+  mini:''}
+];
+$('charCards').innerHTML=CH.map(c=>`<div class="card"><span class="kicker">Direction ${c.k}</span><h3>${c.name}</h3><p style="font-family:var(--serif);font-style:italic;color:var(--violet-d);font-size:19px">${c.tag}</p><div class="charpanel">${c.art}</div>${c.mini?`<div class="charpanel" style="margin-top:8px;padding:4px">${c.mini}</div>`:''}<p class="small" style="margin-top:10px">${c.sub}</p><p>${c.desc}</p></div>`).join('');
+const CT=[['Emotional impact','Highest warmth per second; viewers form a one-to-one bond. Risk: may read cute if over-animated.','Richer and more varied: a different friend for each mood (start / support / rest). Strong storytelling, a bigger emotional palette.','Quiet, respectful, “grown-up”. Less cuddly; the emotion has to come from voice, music and copy.'],
+['Brand recognition','One silhouette is the easiest thing to remember and to put on an app icon, an avatar and a sticker.','Strong as a set (a “trio” is memorable) but each member alone is weaker; the icon needs a choice.','A line-and-dot mark is distinctive and very scalable, but easy to confuse with generic progress or chart icons.'],
+['Inclusiveness','Gender-neutral stone-seed; wide appeal. Needs avatars and colourways so people see themselves (the roadmap already plans avatars).','Three bodies, three temperaments and colours let more people say “that one’s me”. No human traits to get wrong.','Most neutral; no faces, no body, no culture. Zero risk of stereotype, and very easy to localise.'],
+['Visual consistency','Easiest: a single design system and one animation rig.','Needs a family style guide: shared eyes, blush, shapes and a common scale, or the trio drifts apart.','Easiest to keep perfectly consistent; the risk is blandness, not inconsistency.'],
+['Long-term potential','Mascot, stickers, empty states, loading screens, merchandise; evolves with the user’s level (leaf grows).','Biggest world: spin-off moments, collectible variants, the coach switching “companions”. Costs more to maintain.','Timeless and flexible; weaker for merchandising and community. Hard to build emotional attachment over years.'],
+['Production cost / risk','Low–medium','Medium–high (3 rigs, 3 voices of motion)','Lowest'],
+['Fit with the current app','Closest: evolves the existing Pebble (8 moods already built).','Adds two new characters to a one-character app.','Replaces Pebble; the in-app mood check-in would need rethinking.']];
+$('charTable').innerHTML=`<tr><th style="width:150px"></th><th>1 · Single character</th><th>2 · Family of three</th><th>3 · No mascot</th></tr>`+CT.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+/* ---------- init ---------- */
+buildLine();buildChars();buildWords();buildTL();
+const qp=new URLSearchParams(location.search);
+if(qp.get('ar')){ar=qp.get('ar');stage.className='stage '+ar;buildLine()}
+if(qp.get('char')){charMode=qp.get('char')}
+if(qp.get('cut')){cutKey=qp.get('cut');buildTL()}
+if(qp.get('t'))t=parseFloat(qp.get('t'));
+render();
+</script>
+</body>
+</html>

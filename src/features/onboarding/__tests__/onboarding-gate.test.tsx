@@ -29,6 +29,7 @@ function profile(overrides: Partial<Profile> = {}): Profile {
     avatarUrl: null,
     timezone: 'UTC',
     onboardingCompleted: false,
+    preferences: { appearance: 'system', language: null, avatar: 'pebble' },
     ...overrides,
   };
 }

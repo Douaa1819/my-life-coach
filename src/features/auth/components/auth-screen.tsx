@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
+import { Pebble, type PebbleMood } from '@/components/brand';
 import { Screen, Text } from '@/components/ui';
 import { spacing } from '@/design';
 
@@ -11,6 +12,8 @@ type AuthScreenProps = {
   footer?: ReactNode;
   /** False when a native stack header already covers the status bar. */
   topInset?: boolean;
+  /** A friendly Pebble above a centred title, for the password-reset screens. */
+  pebble?: PebbleMood;
 };
 
 /**
@@ -24,15 +27,21 @@ export function AuthScreen({
   children,
   footer,
   topInset = false,
+  pebble,
 }: AuthScreenProps) {
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.fill}>
       <Screen topInset={topInset}>
-        <View style={styles.header}>
-          <Text variant="title" role="heading">
+        <View style={[styles.header, pebble !== undefined && styles.centered]}>
+          {pebble !== undefined && <Pebble size={104} mood={pebble} />}
+          <Text variant="title" role="heading" align={pebble !== undefined ? 'center' : undefined}>
             {title}
           </Text>
-          {subtitle && <Text color="textSecondary">{subtitle}</Text>}
+          {subtitle && (
+            <Text color="textSecondary" align={pebble !== undefined ? 'center' : undefined}>
+              {subtitle}
+            </Text>
+          )}
         </View>
         <View style={styles.body}>{children}</View>
         {footer && <View style={styles.footer}>{footer}</View>}
@@ -47,6 +56,10 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: spacing.xs,
+  },
+  centered: {
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   body: {
     gap: spacing.md,

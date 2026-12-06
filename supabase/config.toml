@@ -159,7 +159,10 @@ enabled = true
 # in emails.
 site_url = "aicoach://"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
-# external_url = ""
+# Local Wi-Fi testing only: email links must be reachable from a phone, so they use the PC's LAN
+# address instead of 127.0.0.1. If the PC's address changes, update this line. Production does
+# not use this file.
+external_url = "http://192.168.1.7:54321/auth/v1"
 # URLs that auth emails are permitted to redirect to. `exp://**` (Expo Go) and localhost (web
 # dev server) are for local development only; production keeps just the app scheme.
 additional_redirect_urls = [

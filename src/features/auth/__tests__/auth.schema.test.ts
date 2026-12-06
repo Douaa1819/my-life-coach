@@ -4,6 +4,7 @@ import {
   emailSchema,
   forgotPasswordSchema,
   newPasswordSchema,
+  resetPasswordSchema,
   signInSchema,
   signUpSchema,
 } from '../auth.schema';
@@ -88,5 +89,37 @@ describe('forgotPasswordSchema', () => {
   test('requires a valid email', () => {
     expect(forgotPasswordSchema.safeParse({ email: '' }).success).toBe(false);
     expect(forgotPasswordSchema.safeParse({ email: 'a@b.co' }).success).toBe(true);
+  });
+});
+
+describe('resetPasswordSchema', () => {
+  test('accepts a valid password that is confirmed', () => {
+    const result = resetPasswordSchema.safeParse({
+      password: 'River-Stone-42',
+      confirmPassword: 'River-Stone-42',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  test('reports a mismatch on the confirmation field', () => {
+    const result = resetPasswordSchema.safeParse({
+      password: 'River-Stone-42',
+      confirmPassword: 'River-Stone-43',
+    });
+    expect(result.success).toBe(false);
+    const issue = result.error?.issues.find((item) => item.path[0] === 'confirmPassword');
+    expect(issue?.message).toBe("The two passwords don't match.");
+  });
+
+  test('keeps the password rules', () => {
+    const short = resetPasswordSchema.safeParse({ password: 'abc1', confirmPassword: 'abc1' });
+    expect(short.error?.issues[0]?.message).toBe('Use at least 8 characters.');
+    const noDigit = resetPasswordSchema.safeParse({
+      password: 'abcdefghij',
+      confirmPassword: 'abcdefghij',
+    });
+    expect(noDigit.error?.issues[0]?.message).toBe(
+      'Include at least one letter (a–z) and one number.',
+    );
   });
 });
