@@ -7,3 +7,5 @@ ios/
 package-lock.json
 assets/expo.icon/
 .vscode/
+# Design and campaign presentations, not product code
+trailer-design/
