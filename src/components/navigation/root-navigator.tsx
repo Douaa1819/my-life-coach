@@ -59,8 +59,7 @@ export function RootNavigator() {
             redirectTo={getAppRedirect(access)}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="goal" options={{ headerShown: false }} />
-            <Stack.Screen name="missions" options={{ title: "Today's missions" }} />
-            <Stack.Screen name="progress" options={{ title: 'Progress' }} />
+            <Stack.Screen name="habits" options={{ title: 'Routines' }} />
             <Stack.Screen name="account-data" options={{ title: 'Your data' }} />
           </Stack.Protected>
           <Stack.Protected guard={access === 'onboarding'} redirectTo={rootHref}>

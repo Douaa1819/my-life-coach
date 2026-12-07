@@ -15,7 +15,7 @@ const rows: Row[] = [
     title: "Goals and today's steps",
     hint: 'Titles only, so your coach can give relevant ideas.',
   },
-  { key: 'shareHabits', title: 'Habits', hint: 'Names only. Never your streaks.' },
+  { key: 'shareHabits', title: 'Routines', hint: 'Names only. Never your streaks.' },
   {
     key: 'shareCheckins',
     title: 'Check-in averages',
@@ -40,7 +40,7 @@ export function CoachPrivacy() {
   const sharing = rows.filter((row) => current[row.key]).map((row) => row.title.toLowerCase());
   const summary =
     sharing.length === 0
-      ? "Your coach can't see your goals, habits or check-ins."
+      ? "Your coach can't see your goals, routines or check-ins."
       : `Your coach can see: ${sharing.join(', ')}.`;
 
   const update = (change: Partial<CoachSettings>) => save.mutate({ ...current, ...change });

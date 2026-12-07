@@ -125,7 +125,7 @@ export function ProfileScreen() {
         />
       }>
       <Text variant="title" role="heading">
-        Profile
+        You
       </Text>
 
       <Card>

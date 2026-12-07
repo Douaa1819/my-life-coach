@@ -56,13 +56,21 @@ export function GoalsOverviewScreen() {
       <View style={styles.header}>
         <View style={styles.heading}>
           <Text variant="title" role="heading">
-            Goals
+            My goals
           </Text>
           <Text color="textSecondary">
             One thing at a time. You can change these whenever you like.
           </Text>
         </View>
-        <Button label="Add a goal" onPress={() => router.push(goalHrefs.create)} />
+        <View style={styles.actions}>
+          <Button label="Add a goal" onPress={() => router.push(goalHrefs.create)} />
+          <Button
+            label="Your routines"
+            variant="tonal"
+            icon="habits"
+            onPress={() => router.push('/habits')}
+          />
+        </View>
       </View>
 
       <GoalStatusFilter value={status} onChange={setStatus} />
@@ -119,6 +127,11 @@ const styles = StyleSheet.create({
   },
   heading: {
     gap: spacing.xs,
+  },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   group: {
     gap: spacing.sm,

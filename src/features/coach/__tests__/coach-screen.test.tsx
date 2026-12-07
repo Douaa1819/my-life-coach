@@ -59,7 +59,7 @@ describe('CoachScreen', () => {
   test('by default the coach sees nothing, and the screen says so', async () => {
     await renderWithProviders(<CoachScreen />);
     expect(
-      screen.getByText("Your coach can't see your goals, habits or check-ins."),
+      screen.getByText("Your coach can't see your goals, routines or check-ins."),
     ).toBeOnTheScreen();
   });
 
@@ -70,7 +70,7 @@ describe('CoachScreen', () => {
     expect(
       screen.getByText('Nothing is shared unless you switch it on. You can change this any time.'),
     ).toBeOnTheScreen();
-    await fireEvent(screen.getByRole('switch', { name: 'Habits' }), 'valueChange', true);
+    await fireEvent(screen.getByRole('switch', { name: 'Routines' }), 'valueChange', true);
     expect(mockSaveSettings).toHaveBeenCalledWith({ ...DEFAULT_COACH_SETTINGS, shareHabits: true });
   });
 

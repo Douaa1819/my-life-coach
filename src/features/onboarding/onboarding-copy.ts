@@ -74,7 +74,7 @@ export function questionCopy(step: OnboardingStep, answers: OnboardingAnswers) {
     case 'dailyTime':
       return {
         title: 'How much time can you give it on a normal day?',
-        why: 'So your missions fit your day, not the other way round.',
+        why: 'So your steps fit your day, not the other way round.',
       };
     case 'checkIn':
       return {
@@ -108,6 +108,6 @@ export function reviewRows(answers: OnboardingAnswers) {
   ];
 }
 
-/** Honest Phase 4 copy: missions are not generated yet. */
+/** Honest copy: Today starts empty, and the person adds the first step (or asks the coach). */
 export const completionBody =
-  "I'll use your answers to shape your daily missions. Until then, Home shows a sample plan.";
+  "Your goal is saved. On Today you can add your first small step, or ask me for ideas if you're not sure where to start.";
